@@ -17,4 +17,7 @@ export { scoped, transaction, type ScopedClient } from "./scoped";
 export { bootstrap } from "./bootstrap";
 export { authPrisma } from "./ambient";
 export { writeAuditLog, type AuditLogEntry } from "./audit";
-export { isUniqueConstraintViolation } from "./errors";
+export {
+  isUniqueConstraintViolation,
+  isForeignKeyConstraintViolation,
+} from "./errors";
