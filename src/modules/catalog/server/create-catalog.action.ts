@@ -101,7 +101,11 @@ export async function createCatalog(
               }
               case "recipientes": {
                 const row = await tx.container.create({
-                  data: { tenantId: actor.tenantId, name: data.name },
+                  data: {
+                    tenantId: actor.tenantId,
+                    name: data.name,
+                    color: data.color ?? null,
+                  },
                 });
                 await writeAuditLog(tx, {
                   tenantId: actor.tenantId,
@@ -109,7 +113,7 @@ export async function createCatalog(
                   entityId: row.id,
                   action: `${kind.actionPrefix}_CREATED`,
                   before: null,
-                  after: { name: data.name },
+                  after: { name: data.name, color: data.color ?? null },
                   actorUserId: actor.userId,
                 });
                 return { id: row.id };

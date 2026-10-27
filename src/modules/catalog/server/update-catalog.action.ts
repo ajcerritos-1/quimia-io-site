@@ -144,15 +144,15 @@ export async function updateCatalog(
                 }
                 const updated = await tx.container.update({
                   where: { id: data.id },
-                  data: { name: data.name },
+                  data: { name: data.name, color: data.color ?? null },
                 });
                 await writeAuditLog(tx, {
                   tenantId: actor.tenantId,
                   entity: kind.entity,
                   entityId: data.id,
                   action: `${kind.actionPrefix}_UPDATED`,
-                  before: { name: existing.name },
-                  after: { name: updated.name },
+                  before: { name: existing.name, color: existing.color },
+                  after: { name: updated.name, color: updated.color },
                   actorUserId: actor.userId,
                 });
                 return { id: data.id };

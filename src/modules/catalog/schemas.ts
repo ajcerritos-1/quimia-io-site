@@ -20,6 +20,10 @@ const name = z.string().min(1, "Ingresa un nombre.");
 const calibrationDate = z
   .preprocess((v) => (v === "" || v == null ? null : v), z.coerce.date().nullable())
   .optional();
+/** AD-21: Container.color is an optional free-text colour name (e.g. "lila"),
+ *  never hex; the FormData boundary's `""`/missing value normalizes to null. */
+const color = z
+  .preprocess((v) => (v === "" || v == null ? null : v), z.string().nullable().optional());
 
 export const catalogCreateSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("metodos"), name }),
@@ -31,7 +35,7 @@ export const catalogCreateSchema = z.discriminatedUnion("kind", [
     serialNumber: z.string().min(1, "Ingresa el número de serie."),
     calibrationDate,
   }),
-  z.object({ kind: z.literal("recipientes"), name }),
+  z.object({ kind: z.literal("recipientes"), name, color }),
   z.object({ kind: z.literal("tipos-de-muestra"), name }),
 ]);
 
@@ -46,7 +50,7 @@ export const catalogUpdateSchema = z.discriminatedUnion("kind", [
     serialNumber: z.string().min(1, "Ingresa el número de serie."),
     calibrationDate,
   }),
-  z.object({ kind: z.literal("recipientes"), id: z.string().min(1), name }),
+  z.object({ kind: z.literal("recipientes"), id: z.string().min(1), name, color }),
   z.object({ kind: z.literal("tipos-de-muestra"), id: z.string().min(1), name }),
 ]);
 

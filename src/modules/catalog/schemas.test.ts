@@ -91,6 +91,44 @@ describe("catalogCreateSchema (Story 2.1, Phase 1 — shared client-safe schemas
     });
     expect(result.success).toBe(true);
   });
+
+  it("accepts and preserves a recipientes color on create", () => {
+    const result = catalogCreateSchema.safeParse({
+      kind: "recipientes",
+      name: "Tubo lila EDTA",
+      color: "lila",
+    });
+    expect(result.success).toBe(true);
+    if (result.success && result.data.kind === "recipientes") {
+      expect(result.data.color).toBe("lila");
+    }
+  });
+
+  it("normalizes empty, null, and absent recipientes color to null on create", () => {
+    for (const color of ["", null, undefined] as const) {
+      const result = catalogCreateSchema.safeParse({
+        kind: "recipientes",
+        name: "Tubo",
+        color,
+      });
+      expect(result.success).toBe(true);
+      if (result.success && result.data.kind === "recipientes") {
+        expect(result.data.color).toBeNull();
+      }
+    }
+  });
+
+  it("leaves non-recipientes payloads without a color on create", () => {
+    const result = catalogCreateSchema.safeParse({
+      kind: "metodos",
+      name: "QUIMICA SANGUINEA",
+      color: "lila",
+    });
+    expect(result.success).toBe(true);
+    if (result.success && result.data.kind === "metodos") {
+      expect(result.data).toEqual({ kind: "metodos", name: "QUIMICA SANGUINEA" });
+    }
+  });
 });
 
 describe("catalogUpdateSchema (Story 2.1, Phase 1)", () => {
@@ -116,5 +154,46 @@ describe("catalogUpdateSchema (Story 2.1, Phase 1)", () => {
       name: "Balanza",
     });
     expect(result.success).toBe(false);
+  });
+
+  it("accepts and preserves a recipientes color on update", () => {
+    const result = catalogUpdateSchema.safeParse({
+      kind: "recipientes",
+      id: "abc123",
+      name: "Tubo lila EDTA",
+      color: "lila",
+    });
+    expect(result.success).toBe(true);
+    if (result.success && result.data.kind === "recipientes") {
+      expect(result.data.color).toBe("lila");
+    }
+  });
+
+  it("normalizes empty, null, and absent recipientes color to null on update", () => {
+    for (const color of ["", null, undefined] as const) {
+      const result = catalogUpdateSchema.safeParse({
+        kind: "recipientes",
+        id: "abc123",
+        name: "Tubo",
+        color,
+      });
+      expect(result.success).toBe(true);
+      if (result.success && result.data.kind === "recipientes") {
+        expect(result.data.color).toBeNull();
+      }
+    }
+  });
+
+  it("leaves non-recipientes payloads without a color on update", () => {
+    const result = catalogUpdateSchema.safeParse({
+      kind: "tecnicas",
+      id: "abc123",
+      name: "ELISA",
+      color: "lila",
+    });
+    expect(result.success).toBe(true);
+    if (result.success && result.data.kind === "tecnicas") {
+      expect(result.data).toEqual({ kind: "tecnicas", id: "abc123", name: "ELISA" });
+    }
   });
 });

@@ -45,7 +45,9 @@ export async function submitUpdateCatalog(
           serialNumber: String(formData.get("serialNumber") ?? ""),
           calibrationDate: calibrationDateOrNull(formData.get("calibrationDate")),
         }
-      : ({ kind, id, name } as UpdateCatalogInput);
+      : kind === "recipientes"
+        ? { kind, id, name, color: emptyToNull(formData.get("color")) }
+        : ({ kind, id, name } as UpdateCatalogInput);
 
   try {
     await updateCatalog(input, {
@@ -79,5 +81,10 @@ export async function submitUpdateCatalog(
 /** `""`/missing → `null` (uncalibrated equipment, FR-9); otherwise the raw
  *  `"yyyy-MM-dd"` string, which the shared schema coerces to a `Date`. */
 function calibrationDateOrNull(value: FormDataEntryValue | null): string | null {
+  return typeof value === "string" && value !== "" ? value : null;
+}
+
+/** AD-21: `""`/missing recipientes colour → `null` (colour is optional). */
+function emptyToNull(value: FormDataEntryValue | null): string | null {
   return typeof value === "string" && value !== "" ? value : null;
 }

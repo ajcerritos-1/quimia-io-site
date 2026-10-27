@@ -62,7 +62,9 @@ export async function listCatalogRows(
       return rows.map((r) => ({
         id: r.id,
         isActive: r.isActive,
-        values: { name: r.name },
+        // AD-21: `color` rides the registry-driven table's `values` map, so
+        // the generic table renders it with no component change.
+        values: { name: r.name, color: r.color },
       }));
     }
     case "tipos-de-muestra": {

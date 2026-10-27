@@ -25,7 +25,7 @@ describe("CATALOGS registry (Story 2.1, Phase 1 — canonical slug contract)", (
     expect(CATALOGS["tipos-de-muestra"].label).toBe("Tipos de Muestra");
   });
 
-  it("gives equipment four fields and every other catalog a single name field", () => {
+  it("gives equipment four fields, recipientes name plus color, and the rest a single name field", () => {
     expect(Object.keys(CATALOGS.equipos.fields).sort()).toEqual([
       "calibrationDate",
       "model",
@@ -33,12 +33,17 @@ describe("CATALOGS registry (Story 2.1, Phase 1 — canonical slug contract)", (
       "serialNumber",
     ]);
 
-    for (const slug of [
-      "metodos",
-      "tecnicas",
-      "recipientes",
-      "tipos-de-muestra",
-    ] as const) {
+    // AD-21: Container.color authoring rides the generic engine as an
+    // optional text field, so `recipientes` is the one non-equipment catalog
+    // with more than a name.
+    expect(Object.keys(CATALOGS.recipientes.fields).sort()).toEqual(["color", "name"]);
+    expect(CATALOGS.recipientes.fields.color).toEqual({
+      label: "Color",
+      type: "text",
+      required: false,
+    });
+
+    for (const slug of ["metodos", "tecnicas", "tipos-de-muestra"] as const) {
       expect(Object.keys(CATALOGS[slug].fields)).toEqual(["name"]);
     }
   });

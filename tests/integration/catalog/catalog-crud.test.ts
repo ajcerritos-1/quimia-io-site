@@ -199,6 +199,36 @@ describe("catalog plain actions + typed queries (Phase 2 — audit + tenant-scop
     }
   });
 
+  it("createCatalog persists a Container color and audits CONTAINER_CREATED with it", async () => {
+    const name = uniqueName("TUBO LILA EDTA");
+    const { createCatalog } = await import(
+      "../../../src/modules/catalog/server/create-catalog.action"
+    );
+
+    const result = await createCatalog(
+      { kind: "recipientes", name, color: "lila" },
+      req(adminHeaders, tenantA),
+    );
+
+    const { rows: containerRows } = await owner.query(
+      'SELECT name, color FROM "container" WHERE id = $1',
+      [result.id],
+    );
+    expect(containerRows).toEqual([{ name, color: "lila" }]);
+
+    const { rows: auditRows } = await owner.query(
+      'SELECT entity, action, before, after FROM "audit_log" WHERE "entityId" = $1',
+      [result.id],
+    );
+    expect(auditRows).toHaveLength(1);
+    expect(auditRows[0]).toMatchObject({
+      entity: "Container",
+      action: "CONTAINER_CREATED",
+      before: null,
+      after: { name, color: "lila" },
+    });
+  });
+
   it("createCatalog stores equipment with a null calibrationDate and audits EQUIPMENT_CREATED", async () => {
     const name = uniqueName("BALANZA ANALITICA");
     const { createCatalog } = await import(
@@ -404,6 +434,43 @@ describe("catalog plain actions + typed queries (Phase 2 — audit + tenant-scop
         serialNumber: "SN-002",
         calibrationDate: "2026-06-01T00:00:00.000Z",
       },
+    });
+  });
+
+  it("updateCatalog changes a Container color and audits CONTAINER_UPDATED before/after colors", async () => {
+    const name = uniqueName("TUBO EDTA");
+    const { createCatalog } = await import(
+      "../../../src/modules/catalog/server/create-catalog.action"
+    );
+    const { updateCatalog } = await import(
+      "../../../src/modules/catalog/server/update-catalog.action"
+    );
+
+    const created = await createCatalog(
+      { kind: "recipientes", name, color: "lila" },
+      req(adminHeaders, tenantA),
+    );
+
+    await updateCatalog(
+      { kind: "recipientes", id: created.id, name, color: "rojo" },
+      req(adminHeaders, tenantA),
+    );
+
+    const { rows: containerRows } = await owner.query(
+      'SELECT name, color FROM "container" WHERE id = $1',
+      [created.id],
+    );
+    expect(containerRows).toEqual([{ name, color: "rojo" }]);
+
+    const { rows: auditRows } = await owner.query(
+      'SELECT action, before, after FROM "audit_log" WHERE "entityId" = $1 AND action = $2',
+      [created.id, "CONTAINER_UPDATED"],
+    );
+    expect(auditRows).toHaveLength(1);
+    expect(auditRows[0]).toMatchObject({
+      action: "CONTAINER_UPDATED",
+      before: { name, color: "lila" },
+      after: { name, color: "rojo" },
     });
   });
 

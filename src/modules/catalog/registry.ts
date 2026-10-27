@@ -78,7 +78,12 @@ export const CATALOGS: Record<CatalogSlug, CatalogKindDef> = {
     label: "Recipientes",
     entity: "Container",
     actionPrefix: "CONTAINER",
-    fields: { name: { label: "Nombre", type: "text", required: true } },
+    fields: {
+      name: { label: "Nombre", type: "text", required: true },
+      // AD-21: tube colour name (e.g. "lila"), never hex; optional because
+      // non-tube containers ("Frasco", "Laminilla") have no colour.
+      color: { label: "Color", type: "text", required: false },
+    },
   },
   "tipos-de-muestra": {
     slug: "tipos-de-muestra",
