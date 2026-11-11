@@ -69,8 +69,9 @@ test.describe("Configuración catalog CRUD (Story 2.1)", () => {
       ).toBeVisible();
     }
 
-    // Fresh tenant: every catalog is empty, so every card shows "0 elementos".
-    await expect(page.getByText("0 elementos")).toHaveCount(5);
+    // Fresh tenant: the five catalog cards and the Study card are all empty,
+    // so each shows "0 elementos" (Story 2.2 added the sixth "Estudios" card).
+    await expect(page.getByText("0 elementos")).toHaveCount(6);
 
     // The "Métodos" card links to its per-catalog page...
     await page.getByRole("link", { name: /métodos/i }).click();

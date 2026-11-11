@@ -107,8 +107,182 @@ flipped the stale boxes in `tasks.md`:
   file-level `"use server"`; `tsc` + `next build` re-run now → pass.
 - Phase 2 was already `[x]`. Phase 7 remains `[ ]` (not implemented).
 
-## Remaining
+## Remaining (superseded)
 
-- Phase 7 (Unit 6): `/configuracion/estudios` route, hub card +
-  `countActiveStudies`, `tests/e2e/estudios.spec.ts`, final gates, acceptance
-  audit. Out of scope for this batch.
+- Phase 7 (Unit 6) was implemented in the batch below. No implementation work
+  remains for this change; the next step is `sdd-verify`.
+
+---
+
+## Current Batch — Unit 6 (Phase 7: static route + hub card + e2e + final gates)
+
+- **Status**: complete, committed.
+- **Mode**: Strict TDD. The e2e spec was authored FIRST (RED) and the failure
+  was proven to be the missing route/card, not harness setup. Client-only UI and
+  route wiring have no isolated jsdom harness in this repo (2.1 precedent), so
+  their runtime proof is the Playwright e2e — not a fabricated unit test.
+- **Unit boundary**: starts from Unit 5 (`6ed3869`, study UI) and ends with the
+  static `/configuracion/estudios` route, the sixth hub card, the e2e spec, and
+  the stale 2.1 count assertion. No migration/schema/prisma/nav change.
+
+### Tasks completed in this batch
+
+- [x] 7.1 RED — `tests/e2e/estudios.spec.ts` (6 scenarios; RED proven)
+- [x] 7.2 GREEN — `src/app/(app)/configuracion/estudios/page.tsx`
+- [x] 7.3 GREEN — `src/app/(app)/configuracion/page.tsx` (six cards + count)
+- [x] 7.4 GREEN — e2e 6/6 pass
+- [x] 7.5 Final gates — unit/integration/tsc/build all green for the required scope
+- [x] 7.6 Acceptance audit — see table below (1 UNPROVEN scenario, documented)
+- [x] 7.7 Close — commit + `size:exception`
+
+### Files authored / modified
+
+| File | Lines | What |
+|------|------:|------|
+| `src/app/(app)/configuracion/estudios/page.tsx` | 95 (new) | Static route; `headers()` → tenant/requestId; `requireCatalogAdmin({entity:"Study"})`; loads rows+options in one guarded callback; explicit `SerializedStudyRow` → `StudyRow` mapping (flat ids + `containerIds`); `PageHeader` + `StudyCreateDialog` + `StudyTable` |
+| `src/app/(app)/configuracion/page.tsx` | +62/−21 | `loadHub()` runs `getCatalogStats` + `countActiveStudies` in parallel; card array = five `CATALOGS` + `STUDY`; unchanged "0 elementos" logic |
+| `tests/e2e/estudios.spec.ts` | 321 (new) | Hub card+count, create (selectOption + price/flags), edit pre-fill, lifecycle badge, duplicate error, inactive `(inactivo)` label, non-admin 404, unknown-slug 404 |
+| `tests/e2e/configuracion.spec.ts` | +3/−2 | Stale `"0 elementos"` count 5 → 6 (sixth card) |
+
+### Review workload
+
+- **Unit 6 actual: 481 additions / 23 deletions = 504 changed lines.**
+- Forecast: ~280 (design.md) / ~420 (tasks.md). Over the 400-line budget →
+  **`size:exception`** recorded. Tests were not deleted or shrunk; the overage is
+  the 6-scenario e2e spec.
+- `git diff --name-only` for the unit: no `prisma/`, no migration, no GRANT/RLS,
+  no `nav-items.ts`, no `sidebar.tsx`.
+
+### Gates (real outcomes)
+
+| Gate | Command | Result |
+|------|---------|--------|
+| Unit | `npx vitest run` | **pass** — 14 files, 93/93 tests |
+| Unit (2.1 + Phase 1 suites) | included above | **pass** — `registry.test.ts`, `schemas.test.ts`, `study-registry.test.ts`, `study-schemas.test.ts` |
+| Type | `npx tsc --noEmit` | **pass** (exit 0) |
+| Build | `npx next build` | **pass** — compiled, TypeScript finished, 9/9 static pages; `/configuracion/estudios` present |
+| E2E estudios | `npx playwright test tests/e2e/estudios.spec.ts` | **pass** — 6/6 (2.2m) |
+| E2E configuracion (2.1 regression) | `npx playwright test tests/e2e/configuracion.spec.ts` | **pass** — 4/4 (1.7m) |
+| Integration catalog color | `npx vitest run --config vitest.integration.config.ts tests/integration/catalog/catalog-crud.test.ts` | **pass** — 19/19 |
+| Integration study CRUD (Phase 3/4 re-proof) | `npx vitest run --config vitest.integration.config.ts tests/integration/catalog/study-crud.test.ts` | **pass** — 21/21 (137s) |
+
+**Integration caveat (environment, not code):** the single full-suite invocation
+`npx vitest run --config vitest.integration.config.ts` did NOT complete cleanly.
+`study-crud.test.ts` failed in `beforeAll` at `seedCatalogs` with
+`Error: Client has encountered a connection error and is not queryable` /
+`Connection terminated unexpectedly`, and teardown failed with
+`getaddrinfo ENOTFOUND console.neon.tech`. The pre-existing `study-rls.test.ts`
+also hung ~21 min on the same run. Both are network/DNS flakes against the
+ephemeral Neon branch — re-running the two required files per-file passed
+(19/19 and 21/21). `study-rls.test.ts` is from the prior `study-schema` change
+and is not part of this change's acceptance.
+
+### E2E harness note
+
+The detached manual harness (`npx tsx scripts/e2e/start-server.ts` started out of
+band, then `E2E_REUSE_SERVER=1`) was used for the RED run and the first GREEN
+attempt, but on this Windows/Neon machine it was intermittent: one launch failed
+`P1001: Can't reach database server`, another detached launch produced no
+process. The final green runs used Playwright's own managed `webServer`
+(the same `start-server.ts` path: branch create → migrate → provision → build →
+serve → teardown). The documented Windows-spawn hang did not reproduce.
+
+### TDD Cycle Evidence
+
+| Task | RED | GREEN | REFACTOR | Verdict |
+|------|-----|-------|----------|---------|
+| 7.1 e2e spec | 4/6 failed on missing Estudios heading/route (`element(s) not found`; `/configuracion/estudios` 404) — intended reason, not harness | — | Bug found: open modal makes the table inert; duplicate case now closes the dialog before asserting row count | RED proven |
+| 7.2 route | Covered by 7.1's missing-route failure | `tsc` + e2e create/edit/lifecycle pass | Explicit serialized→client row mapping | pass |
+| 7.3 hub | Covered by 7.1's missing-card failure | e2e hub test shows 6 cards + "3 elementos" | `Promise.all` for stats+count; stale 2.1 count updated | pass |
+| 7.4 e2e | n/a | 6/6 pass | Modal-inert fix folded in | pass |
+| 7.5–7.7 gates/docs/commit | n/a | see gates table | n/a | pass |
+
+### Acceptance audit (7.6)
+
+**study-administration** — every scenario mapped to a passing test:
+
+| Scenario | Evidence | Status |
+|---|---|---|
+| Admin opens the Study page | e2e `estudios` create test (h1 renders; table loads) | PROVEN |
+| Non-admin is denied (404) | e2e `estudios` "a non-admin gets 404" | PROVEN |
+| Unauthenticated user is redirected | none — no test drives an anonymous request to the gated route | **UNPROVEN** |
+| Unknown slug still 404s | e2e `estudios` unknown-slug + `configuracion.spec` | PROVEN |
+| Study registry locked shape | unit `study-registry.test.ts` | PROVEN |
+| Catalog registry stays five keys | unit `study-registry.test.ts` | PROVEN |
+| Hub shows Estudios card with count | e2e `estudios` hub test (3 active + 1 inactive → "3 elementos") | PROVEN |
+| Valid create persists scalars/links/audit | integration `study-crud` create test | PROVEN |
+| Defaults apply | integration `study-crud` defaults test | PROVEN |
+| Container links required | integration `study-crud` zero-containers test | PROVEN |
+| Failed link rolls back whole create | integration tampered-container test (no row, no link, no audit) | PROVEN |
+| Edit pre-fills current values | e2e `estudios` create/edit test (all scalars, 4 selects, container, flag) | PROVEN |
+| Deactivated current references remain selectable | e2e `estudios` inactive-method test + integration options test | PROVEN |
+| Container links replaced and deduped | integration `study-crud` update test | PROVEN |
+| Update audits before/after | integration `study-crud` update test | PROVEN |
+| Unknown/cross-tenant update 404 | integration `study-crud` update 404 test | PROVEN |
+| Duplicate code rejected 409, no row/audit | integration dup-code test + e2e duplicate error | PROVEN |
+| Same code across tenants allowed | integration `study-crud` | PROVEN |
+| Duplicate name allowed | integration `study-crud` | PROVEN |
+| Invalid price rejected | unit `study-schemas.test.ts` ("12.345", "-1") | PROVEN |
+| Negative processDays rejected | unit `study-schemas.test.ts` | PROVEN |
+| Empty equipment becomes null | unit + integration equipment-null test | PROVEN |
+| Booleans explicit parsing | unit `study-schemas.test.ts` (`"on"`/absent, `"false"` ≠ true) | PROVEN |
+| Deactivate flips + audits | integration lifecycle | PROVEN |
+| Reactivate flips + audits | integration lifecycle | PROVEN |
+| No-op writes nothing | integration lifecycle no-op tests | PROVEN |
+| Cross-tenant lifecycle target hidden | integration lifecycle 404 test | PROVEN |
+| List tenant-scoped/ordered, labels/colors/status | integration `listStudyRows` test | PROVEN |
+| Form options active-only/ordered | integration options test | PROVEN |
+| Price serialized as string | integration `listStudyRows` (`"100.00"`, typeof string) | PROVEN |
+| Tampered methodId → 400 | integration cross-tenant method test | PROVEN |
+| Tampered containerId → 400 | integration cross-tenant container test | PROVEN |
+| Hub active count shown | e2e hub test (3 active) | PROVEN |
+| Empty tenant shows zero | e2e `configuracion.spec` fresh tenant (six "0 elementos", incl. Estudios) | PROVEN |
+| Hub count excludes other tenants | integration `countActiveStudies` + tenant-scoped list | PROVEN |
+
+**catalog-administration (color delta) — every scenario mapped:**
+
+| Scenario | Evidence | Status |
+|---|---|---|
+| Equipment requires the full field set | unit `registry.test.ts` / `schemas.test.ts` | PROVEN |
+| Uniform catalogs expose name only | unit `registry.test.ts` | PROVEN |
+| Recipientes exposes optional color | unit `registry.test.ts` (fields `["color","name"]`, `color.required=false`) | PROVEN |
+| Recipientes color may be left empty | unit `schemas.test.ts` (empty/null/absent → null) + integration `container-color` | PROVEN |
+| Hub renders five catalog cards | e2e `configuracion.spec` | PROVEN |
+| Card links to its catalog page | e2e `configuracion.spec` (Métodos link) | PROVEN |
+| Active count per catalog | e2e hub/`configuracion.spec` + integration `getCatalogStats` | PROVEN |
+| Empty catalog shows zero | e2e `configuracion.spec` | PROVEN |
+| Estudios card coexists with the five | e2e `estudios` hub test | PROVEN |
+| Create persists color and shows it in the table | integration `catalog-crud` create + `container-color` persist; `listCatalogRows` returns `values.color`; generic table is registry-driven (2.1 e2e) — no literal color-cell e2e assertion | PROVEN (contract level) |
+| Empty color stored as NULL | integration `container-color` + unit `schemas.test.ts` | PROVEN |
+| Update audit includes before/after color | integration `catalog-crud` `CONTAINER_UPDATED` | PROVEN |
+| Any free-text color accepted | unit `schemas.test.ts` (`z.string()`, "lila"); no hex check | PROVEN |
+| Existing tenant isolation still applies | integration `catalog-rls` / `catalog-crud` tenant-scoped queries | PROVEN |
+
+### Unproven list (explicit)
+
+1. **study-administration → "Unauthenticated user is redirected."**
+   - Reason: no test issues an anonymous request to `/configuracion/estudios`.
+   - Reality: the page implements the same 401 → `redirect("/sign-in")` gate as
+     the 2.1 hub/per-catalog pages, but that path is not exercised by any e2e or
+     integration test (the same gap exists for the 2.1 pages). Not fabricated.
+
+### Deviations / notes
+
+1. `tests/e2e/configuracion.spec.ts` needed its `"0 elementos"` count updated
+   5 → 6 — the sixth (empty) Estudios card is required by the spec, so the old
+   assertion was stale. This is a test-expectation update, not a behavior change.
+2. Row mapping: the page explicitly maps `SerializedStudyRow` → client
+   `StudyRow` (flat `sampleTypeId…` + `containerIds`); `listStudyRows` does not
+   carry those, so a direct pass would not type-check.
+3. Inactive references: e2e proves the client merge renders
+   `METHOD … (inactivo)` and keeps it selected when the Study references a
+   deactivated catalog row.
+4. UI files remained in `src/modules/catalog/ui/` (design + 2.1 pattern); only
+   `checkbox.tsx` lives under `src/components/ui/`.
+5. Neon branch cap was hit by leaked `test-*` branches from force-killed runs;
+   reaped via the Neon API (only `test-*` branches; production/dev/preview kept).
+6. `.atl/skill-registry.*` files are tooling churn and were NOT staged.
+
+### Remaining
+
+- None for this change. Next: `sdd-verify`.
