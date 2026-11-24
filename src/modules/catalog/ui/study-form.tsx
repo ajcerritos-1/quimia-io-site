@@ -167,6 +167,19 @@ function collectFieldErrors(
   return fieldErrors;
 }
 
+/** Module-scope field error node. Declared outside `StudyForm` so the
+ *  `react-hooks/static-components` rule does not treat it as a component
+ *  re-created on every render; the current error map is passed explicitly. */
+function FieldErrorFor({
+  name,
+  fieldErrors,
+}: {
+  name: string;
+  fieldErrors: Record<string, string>;
+}) {
+  return <FieldError>{fieldErrors[name]}</FieldError>;
+}
+
 export interface StudyFormProps {
   /** Present → edit mode (pre-fill + submitUpdateStudy); absent → create. */
   initialValues?: StudyRow;
@@ -284,10 +297,6 @@ export function StudyForm({
     if (state.ok) onSuccess?.();
   }, [state.ok, onSuccess]);
 
-  function FieldErrorFor({ name }: { name: string }) {
-    return <FieldError>{state.fieldErrors[name]}</FieldError>;
-  }
-
   return (
     <form action={formAction} noValidate>
       {isEdit && initialValues ? (
@@ -304,7 +313,7 @@ export function StudyForm({
               ref={firstFieldRef}
               aria-invalid={Boolean(state.fieldErrors.code)}
             />
-            <FieldErrorFor name="code" />
+            <FieldErrorFor name="code" fieldErrors={state.fieldErrors} />
           </FieldContent>
         </Field>
 
@@ -317,7 +326,7 @@ export function StudyForm({
               defaultValue={initialValues?.name ?? ""}
               aria-invalid={Boolean(state.fieldErrors.name)}
             />
-            <FieldErrorFor name="name" />
+            <FieldErrorFor name="name" fieldErrors={state.fieldErrors} />
           </FieldContent>
         </Field>
 
@@ -330,7 +339,7 @@ export function StudyForm({
               defaultValue={initialValues?.area ?? ""}
               aria-invalid={Boolean(state.fieldErrors.area)}
             />
-            <FieldErrorFor name="area" />
+            <FieldErrorFor name="area" fieldErrors={state.fieldErrors} />
           </FieldContent>
         </Field>
 
@@ -349,7 +358,7 @@ export function StudyForm({
                 </option>
               ))}
             </Select>
-            <FieldErrorFor name="sampleTypeId" />
+            <FieldErrorFor name="sampleTypeId" fieldErrors={state.fieldErrors} />
           </FieldContent>
         </Field>
 
@@ -368,7 +377,7 @@ export function StudyForm({
                 </option>
               ))}
             </Select>
-            <FieldErrorFor name="methodId" />
+            <FieldErrorFor name="methodId" fieldErrors={state.fieldErrors} />
           </FieldContent>
         </Field>
 
@@ -387,7 +396,7 @@ export function StudyForm({
                 </option>
               ))}
             </Select>
-            <FieldErrorFor name="techniqueId" />
+            <FieldErrorFor name="techniqueId" fieldErrors={state.fieldErrors} />
           </FieldContent>
         </Field>
 
@@ -407,7 +416,7 @@ export function StudyForm({
                 </option>
               ))}
             </Select>
-            <FieldErrorFor name="equipmentId" />
+            <FieldErrorFor name="equipmentId" fieldErrors={state.fieldErrors} />
           </FieldContent>
         </Field>
 
@@ -423,7 +432,7 @@ export function StudyForm({
               defaultValue={initialValues?.patientConditions ?? ""}
               aria-invalid={Boolean(state.fieldErrors.patientConditions)}
             />
-            <FieldErrorFor name="patientConditions" />
+            <FieldErrorFor name="patientConditions" fieldErrors={state.fieldErrors} />
           </FieldContent>
         </Field>
 
@@ -439,7 +448,7 @@ export function StudyForm({
               defaultValue={initialValues?.processDays ?? 1}
               aria-invalid={Boolean(state.fieldErrors.processDays)}
             />
-            <FieldErrorFor name="processDays" />
+            <FieldErrorFor name="processDays" fieldErrors={state.fieldErrors} />
           </FieldContent>
         </Field>
 
@@ -453,7 +462,7 @@ export function StudyForm({
               defaultValue={initialValues?.price ?? ""}
               aria-invalid={Boolean(state.fieldErrors.price)}
             />
-            <FieldErrorFor name="price" />
+            <FieldErrorFor name="price" fieldErrors={state.fieldErrors} />
           </FieldContent>
         </Field>
 
@@ -520,7 +529,7 @@ export function StudyForm({
                 </option>
               ))}
             </Select>
-            <FieldErrorFor name="containerIds" />
+            <FieldErrorFor name="containerIds" fieldErrors={state.fieldErrors} />
           </FieldContent>
         </Field>
 

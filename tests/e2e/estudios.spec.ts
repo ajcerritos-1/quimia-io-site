@@ -303,6 +303,21 @@ test.describe("Estudios admin CRUD (Story 2.2)", () => {
     expect(response?.status()).toBe(404);
   });
 
+  test("an unauthenticated visit to /configuracion/estudios redirects to /sign-in", async ({
+    page,
+  }) => {
+    // The `page` fixture is a fresh per-test browser context with no auth
+    // state and no `storageState` is configured — same anonymous pattern as
+    // `app-shell.spec.ts`'s unauthenticated-redirect tests. No sign-in here.
+    const { tenant } = await withOwnerClient(async (client) => {
+      const tenant = await seedTenant(client);
+      return { tenant };
+    });
+
+    await page.goto(tenantUrl(tenant.slug, "/configuracion/estudios"));
+    await expect(page).toHaveURL(/\/sign-in$/);
+  });
+
   test("an unknown configuracion slug still returns 404 for an admin", async ({
     page,
   }) => {

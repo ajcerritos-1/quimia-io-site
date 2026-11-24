@@ -286,3 +286,72 @@ serve → teardown). The documented Windows-spawn hang did not reproduce.
 ### Remaining
 
 - None for this change. Next: `sdd-verify`.
+
+---
+
+## Remediation (post-verify)
+
+Surgical remediation batch for `verify-report.md` W1, W3, W4. W2, W5, W6 and all
+SUGGESTIONs remain open and out of scope for this batch.
+
+### W3 — `react-hooks/static-components` lint failure
+
+- **Finding**: `npx eslint` / `npm run lint` exited 1 with 11
+  `react-hooks/static-components` errors in
+  `src/modules/catalog/ui/study-form.tsx`; `FieldErrorFor` was declared inside
+  `StudyForm`'s render body.
+- **Change**: hoisted `FieldErrorFor` to module scope and passed the current
+  error map explicitly as a `fieldErrors` prop; all 11 call sites now pass
+  `fieldErrors={state.fieldErrors}`. Structure fixed — no `eslint-disable`.
+- **Evidence**: `npm run lint` → exit 0 (clean).
+
+### W1 — Unauthenticated redirect scenario untested
+
+- **Finding**: `study-administration → "Unauthenticated user is redirected"` had
+  no covering test.
+- **Change**: added one test to `tests/e2e/estudios.spec.ts` using the repo's
+  established anonymous pattern (`app-shell.spec.ts`): the fresh per-test
+  `page` context (no `storageState`, no sign-in) navigates to
+  `/configuracion/estudios` and asserts `toHaveURL(/\/sign-in$/)`.
+- **Evidence**: `npx playwright test tests/e2e/estudios.spec.ts` → 7/7 passed,
+  including the new test. The redirect behavior is pre-existing; the test was
+  proven to land on `/sign-in` on the real harness.
+
+### W4 — Unit 3a `size:exception` unrecorded
+
+- **Finding**: `f4a7fe4` exceeded the 400-line review budget with no
+  `size:exception` entry in this artifact.
+- **Change**: recorded below in the same format as Units 5 and 6.
+
+#### Review workload — Unit 3a
+
+- **Unit 3a actual: 1,514 additions / 2 deletions = 1,516 changed lines**
+  (`git show --numstat f4a7fe4`).
+- Breakdown: four audited server actions
+  (`create-study.action.ts` 126, `deactivate-study` 66, `reactivate-study` 66,
+  `update-study` 166), `study-queries.ts` 183, `require-catalog-admin.ts` +5/−1,
+  `src/shared/db/{errors.ts,index.ts}` +13 +4/−1, and
+  `tests/integration/catalog/study-crud.test.ts` 885.
+- Over the 400-line review budget → **`size:exception`** recorded. Tests were
+  not deleted or shrunk; the overage is the four server actions plus the
+  885-line integration suite. (The per-unit forecast from the original batch
+  record is not preserved in this file.)
+- `git diff --name-only` for the unit: no `prisma/`, no migration, no GRANT/RLS,
+  no `nav-items.ts`, no `sidebar.tsx`.
+
+### Gates (remediation run)
+
+| Gate | Command | Result |
+|------|---------|--------|
+| Lint | `npm run lint` | **pass** — exit 0, 0 errors |
+| Type | `npx tsc --noEmit` | **pass** — exit 0 |
+| Build | `npx next build` | **pass** — exit 0, 9/9 static pages, `/configuracion/estudios` present |
+| E2E estudios | `npx playwright test tests/e2e/estudios.spec.ts` (manual harness + `E2E_REUSE_SERVER=1`) | **pass** — 7/7 (1.8m) |
+| E2E configuracion (regression) | `npx playwright test tests/e2e/configuracion.spec.ts` | **pass** — 4/4 (1.1m) |
+| Unit | `npx vitest run` | **pass** — 14 files, 93/93 |
+
+Harness note: the manual `start-server.ts` harness created its own ephemeral
+Neon branch, migrated + provisioned, ran `next build`, served `next start` on
+`:3100`; readiness probe `http://localhost:3100/sign-in` returned 200 before
+Playwright ran with `E2E_REUSE_SERVER=1`. The server was force-killed and port
+3100 confirmed closed afterwards (same Windows teardown caveat as before).
