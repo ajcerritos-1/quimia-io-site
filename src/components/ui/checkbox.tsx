@@ -17,7 +17,7 @@ function Checkbox({ className, ...props }: React.ComponentProps<"input">) {
       type="checkbox"
       data-slot="checkbox"
       className={cn(
-        "size-4 shrink-0 cursor-pointer rounded border border-input bg-transparent accent-primary outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:bg-input/30",
+        "size-4 shrink-0 cursor-pointer rounded-[5px] border border-input bg-brand-surface accent-primary outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-brand-error aria-invalid:ring-3 aria-invalid:ring-brand-error/15",
         className
       )}
       {...props}

@@ -30,9 +30,9 @@ test.describe("Sign-in — happy path (7.1)", () => {
     });
 
     await page.goto(tenantUrl(tenant.slug));
-    await page.getByLabel(/email or nickname/i).fill(user.email);
-    await page.getByLabel(/password/i).fill(PASSWORD);
-    await page.getByRole("button", { name: /sign in/i }).click();
+    await page.getByLabel(/correo o nickname/i).fill(user.email);
+    await page.getByLabel(/^contraseña$/i).fill(PASSWORD);
+    await page.getByRole("button", { name: /iniciar sesión/i }).click();
 
     // Post-sign-in redirect: the form lands the user on the workspace
     // (`/inicio`) instead of staying on the sign-in page's transient
@@ -66,9 +66,9 @@ test.describe("Sign-in — invalid credentials (7.2)", () => {
     });
 
     await page.goto(tenantUrl(tenant.slug));
-    await page.getByLabel(/email or nickname/i).fill(user.email);
-    await page.getByLabel(/password/i).fill("totally-wrong-password");
-    await page.getByRole("button", { name: /sign in/i }).click();
+    await page.getByLabel(/correo o nickname/i).fill(user.email);
+    await page.getByLabel(/^contraseña$/i).fill("totally-wrong-password");
+    await page.getByRole("button", { name: /iniciar sesión/i }).click();
 
     const error = page.getByTestId("sign-in-error");
     await expect(error).toBeVisible();
@@ -89,9 +89,9 @@ test.describe("Sign-in — invalid credentials (7.2)", () => {
     });
 
     await page.goto(tenantUrl(tenant.slug));
-    await page.getByLabel(/email or nickname/i).fill(user.email);
-    await page.getByLabel(/password/i).fill(PASSWORD);
-    await page.getByRole("button", { name: /sign in/i }).click();
+    await page.getByLabel(/correo o nickname/i).fill(user.email);
+    await page.getByLabel(/^contraseña$/i).fill(PASSWORD);
+    await page.getByRole("button", { name: /iniciar sesión/i }).click();
 
     const error = page.getByTestId("sign-in-error");
     await expect(error).toBeVisible();

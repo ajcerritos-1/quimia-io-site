@@ -34,9 +34,9 @@ async function signInViaUi(
   email: string,
 ): Promise<void> {
   await page.goto(tenantUrl(slug));
-  await page.getByLabel(/email or nickname/i).fill(email);
-  await page.getByLabel(/password/i).fill(PASSWORD);
-  await page.getByRole("button", { name: /sign in/i }).click();
+  await page.getByLabel(/correo o nickname/i).fill(email);
+  await page.getByLabel(/^contraseña$/i).fill(PASSWORD);
+  await page.getByRole("button", { name: /iniciar sesión/i }).click();
   await expect(page).toHaveURL(/\/inicio$/);
 }
 

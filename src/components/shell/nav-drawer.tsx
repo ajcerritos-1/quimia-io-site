@@ -1,14 +1,10 @@
 "use client";
 
 /**
- * Off-canvas drawer for phone (Story 1.5 Task 5, AC 2). Built directly on
- * `@base-ui/react/dialog` — already an installed dependency `button.tsx`/
- * other primitives already wrap — rather than adding a new dialog library.
- * This project's shadcn registry config (`components.json`) has no
- * configured external registries and no existing Sheet/Dialog primitive
- * under `src/components/ui/` today, so this hand-builds a minimal drawer on
- * the primitive directly, same pattern `separator.tsx`/`button.tsx` already
- * use (wrap a `@base-ui/react/*` part, don't reinvent it).
+ * Off-canvas drawer for phone (Story 1.5 Task 5, AC 2), restyled for the
+ * light minimalist shell. Built directly on `@base-ui/react/dialog` — already
+ * an installed dependency `button.tsx`/other primitives wrap — rather than
+ * adding a new dialog library.
  *
  * `Dialog.Root`'s default `modal={true}` gives focus-trapping, an Escape-key
  * dismissal, and outside-press dismissal for free (Task 5's "focus-trapped,
@@ -33,17 +29,22 @@ import { useEffect, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { Menu, X } from "lucide-react";
 import type { UserRole } from "@/shared/db";
+import { BrandLogo } from "./brand-logo";
 import { Sidebar } from "./sidebar";
-import { APP_NAME } from "./brand";
 
 export interface NavDrawerProps {
   role: UserRole;
 }
 
-// Shared focus-visible treatment (Task 9, AC 2) — same pattern as
-// `button.tsx`, reused verbatim for the drawer's trigger and close control.
-const iconButtonClassName =
-  "inline-flex size-8 items-center justify-center rounded-lg border border-transparent text-white outline-none transition-colors hover:bg-white/10 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+// Shared focus-visible treatment (Task 9, AC 2) — same ring pattern as
+// `button.tsx`, reused for the drawer's trigger and close control. The trigger
+// keeps `focus-visible:ring-3` (3px box-shadow spread) because
+// `app-shell.spec.ts` asserts a real, visible focus ring on first Tab.
+const triggerClassName =
+  "inline-flex size-10 items-center justify-center rounded-full border border-transparent text-brand-navy outline-none transition-colors hover:bg-brand-surface-sunken focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:hidden";
+
+const closeClassName =
+  "inline-flex size-9 items-center justify-center rounded-full border border-transparent text-brand-muted outline-none transition-colors hover:bg-brand-surface-sunken hover:text-brand-navy focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
 export function NavDrawer({ role }: NavDrawerProps) {
   const [open, setOpen] = useState(false);
@@ -68,7 +69,7 @@ export function NavDrawer({ role }: NavDrawerProps) {
        * trigger"). */}
       <Dialog.Trigger
         aria-label="Abrir menú de navegación"
-        className={`${iconButtonClassName} md:hidden`}
+        className={triggerClassName}
       >
         <Menu aria-hidden="true" className="size-5" />
       </Dialog.Trigger>
@@ -81,16 +82,16 @@ export function NavDrawer({ role }: NavDrawerProps) {
          * a future "exit animation" change sets `keepMounted`, this test will
          * break with a confusing strict-mode-violation error — read this
          * comment before touching either. */}
-        <Dialog.Backdrop className="fixed inset-0 z-40 bg-black/50" />
+        <Dialog.Backdrop className="fixed inset-0 z-40 bg-brand-navy/35 backdrop-blur-[2px]" />
         <Dialog.Popup
           aria-label="Menú de navegación"
-          className="fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-brand-navy"
+          className="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-brand-border bg-brand-surface shadow-lift outline-none"
         >
-          <div className="flex items-center justify-between p-4">
-            <span className="text-sm font-semibold text-white">{APP_NAME}</span>
+          <div className="flex h-16 shrink-0 items-center justify-between border-b border-brand-border/70 px-5">
+            <BrandLogo size="md" />
             <Dialog.Close
               aria-label="Cerrar menú de navegación"
-              className={iconButtonClassName}
+              className={closeClassName}
             >
               <X aria-hidden="true" className="size-5" />
             </Dialog.Close>
@@ -98,7 +99,8 @@ export function NavDrawer({ role }: NavDrawerProps) {
           <Sidebar
             role={role}
             onNavigate={() => setOpen(false)}
-            className="flex flex-1 bg-transparent p-4 pt-0"
+            showBrand={false}
+            className="flex min-h-0 flex-1"
           />
         </Dialog.Popup>
       </Dialog.Portal>

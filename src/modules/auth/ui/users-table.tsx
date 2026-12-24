@@ -57,6 +57,9 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { submitDeactivateUser } from "../server/submit-deactivate-user.action";
 import { submitReactivateUser } from "../server/submit-reactivate-user.action";
 import { submitUpdateUserRole } from "../server/submit-update-user-role.action";
+import { ROLE_LABELS } from "../role-labels";
+
+export { ROLE_LABELS };
 
 export interface UserRow {
   id: string;
@@ -66,12 +69,6 @@ export interface UserRow {
   role: UserRole;
   isActive: boolean;
 }
-
-export const ROLE_LABELS: Record<UserRole, string> = {
-  admin: "Administrador",
-  recepcionista: "Recepcionista",
-  quimico: "Químico",
-};
 
 export function UsersTable({
   users,

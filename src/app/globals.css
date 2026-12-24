@@ -7,9 +7,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-heading: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -27,6 +27,7 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -39,108 +40,197 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* Radius scale (DESIGN.md: sm 10, md 12, lg 16, xl 20; 2xl+ for hero frames). */
+  --radius-sm: 0.625rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 1.75rem;
+  --radius-4xl: 2rem;
+
+  /* Client brand tokens (DESIGN.md, 2026-07-10) — light minimalist treatment. */
   --color-brand-navy: var(--brand-navy);
   --color-brand-navy-topbar: var(--brand-navy-topbar);
+  --color-brand-navy-chrome: var(--brand-navy-chrome);
   --color-brand-accent: var(--brand-accent);
+  --color-brand-accent-text: var(--brand-accent-text);
   --color-brand-accent-lt: var(--brand-accent-lt);
+  --color-brand-bg: var(--brand-bg);
+  --color-brand-surface: var(--brand-surface);
+  --color-brand-surface-sunken: var(--brand-surface-sunken);
+  --color-brand-text: var(--brand-text);
+  --color-brand-muted: var(--brand-muted);
+  --color-brand-border: var(--brand-border);
+  --color-brand-ok: var(--brand-ok);
+  --color-brand-ok-text: var(--brand-ok-text);
+  --color-brand-warn: var(--brand-warn);
+  --color-brand-warn-text: var(--brand-warn-text);
+  --color-brand-error: var(--brand-error);
+  --color-brand-error-text: var(--brand-error-text);
+
+  /* Soft, shallow elevation (DESIGN.md "Elevation & Depth"). */
+  --shadow-soft: 0 1px 4px rgba(13, 27, 54, 0.05);
+  --shadow-card: 0 2px 12px rgba(13, 27, 54, 0.05);
+  --shadow-lift: 0 18px 40px -18px rgba(13, 27, 54, 0.22);
+
+  /* Subtle motion. */
+  --animate-fade-up: fade-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: fade-in 0.25s ease-out both;
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes shimmer {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  color-scheme: light;
 
-  /* Brand app-shell tokens (Story 1.5 Task 1, DESIGN.md color spec).
-   * Additive, under new names — never a replacement of the existing
-   * grayscale shadcn/Base UI tokens above (e.g. `--accent`/
-   * `--accent-foreground`, still used by unrelated components like
-   * `button.tsx`'s `ghost`/`outline` variants). The shell's dark chrome is
-   * intentionally the same regardless of the app's light/dark theme, so
-   * these are not redefined under `.dark`. */
-  --brand-navy: #0d1b36; /* sidebar base — never used as a content-canvas background */
-  --brand-navy-topbar: #0f2044; /* topbar panel tone */
-  --brand-accent: #00c4e0; /* active nav-item icon/text accent — fill/icon color only, text-unsafe on light surfaces */
-  --brand-accent-lt: #e0f8ff; /* active nav-item background tint */
+  /* Brand palette — client-defined tones from DESIGN.md. */
+  --brand-navy: #0d1b36;
+  --brand-navy-topbar: #0f2044;
+  --brand-navy-chrome: #0b1730;
+  --brand-accent: #00c4e0;
+  --brand-accent-text: #067484;
+  --brand-accent-lt: #e0f8ff;
+  --brand-bg: #f0f6ff;
+  --brand-surface: #ffffff;
+  --brand-surface-sunken: #f8faff;
+  --brand-text: #0f172a;
+  --brand-muted: #607089;
+  --brand-border: #e2e8f0;
+  --brand-ok: #10b981;
+  --brand-ok-text: #0b7a57;
+  --brand-warn: #f59e0b;
+  --brand-warn-text: #b45309;
+  --brand-error: #ef4444;
+  --brand-error-text: #b91c1c;
+
+  /* Semantic tokens consumed by shadcn/Base UI primitives. */
+  --background: var(--brand-bg);
+  --foreground: var(--brand-text);
+  --card: var(--brand-surface);
+  --card-foreground: var(--brand-text);
+  --popover: var(--brand-surface);
+  --popover-foreground: var(--brand-text);
+  --primary: var(--brand-navy);
+  --primary-foreground: #ffffff;
+  --secondary: var(--brand-accent-lt);
+  --secondary-foreground: var(--brand-navy);
+  --muted: var(--brand-surface-sunken);
+  --muted-foreground: var(--brand-muted);
+  --accent: var(--brand-accent-lt);
+  --accent-foreground: var(--brand-navy);
+  --destructive: var(--brand-error-text);
+  --destructive-foreground: #ffffff;
+  --border: var(--brand-border);
+  /* Inputs sit one step stronger than card hairlines so their edge stays legible. */
+  --input: #cbd5e1;
+  /* Focus ring uses accent-text (#067484), the WCAG-safe form of the brand cyan. */
+  --ring: var(--brand-accent-text);
+  --chart-1: var(--brand-navy);
+  --chart-2: var(--brand-accent-text);
+  --chart-3: var(--brand-accent);
+  --chart-4: var(--brand-ok);
+  --chart-5: var(--brand-warn);
+
+  --sidebar: var(--brand-surface);
+  --sidebar-foreground: var(--brand-text);
+  --sidebar-primary: var(--brand-navy);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--brand-accent-lt);
+  --sidebar-accent-foreground: var(--brand-navy);
+  --sidebar-border: var(--brand-border);
+  --sidebar-ring: var(--brand-accent-text);
 }
 
+/* Dark tokens are kept coherent with the palette even though the product ships
+   light-only today; the shell no longer relies on a dark chrome exception. */
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: var(--brand-navy-chrome);
+  --foreground: #f8fafc;
+  --card: #0f2044;
+  --card-foreground: #f8fafc;
+  --popover: #0f2044;
+  --popover-foreground: #f8fafc;
+  --primary: #f8fafc;
+  --primary-foreground: var(--brand-navy);
+  --secondary: #16294f;
+  --secondary-foreground: #f8fafc;
+  --muted: #16294f;
+  --muted-foreground: #94a3b8;
+  --accent: #16294f;
+  --accent-foreground: #f8fafc;
+  --destructive: #fca5a5;
+  --destructive-foreground: var(--brand-navy);
+  --border: rgba(255, 255, 255, 0.1);
+  --input: rgba(255, 255, 255, 0.16);
+  --ring: #5eead4;
+  --sidebar: #0b1730;
+  --sidebar-foreground: #f8fafc;
+  --sidebar-primary: var(--brand-accent);
+  --sidebar-primary-foreground: var(--brand-navy);
+  --sidebar-accent: rgba(0, 196, 224, 0.14);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgba(255, 255, 255, 0.1);
+  --sidebar-ring: #5eead4;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
   html {
     @apply font-sans;
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+  ::selection {
+    background: var(--brand-accent-lt);
+    color: var(--brand-navy);
+  }
+}
+
+/* Respect users who prefer reduced motion: disable decorative entrance motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

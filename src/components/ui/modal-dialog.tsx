@@ -9,8 +9,8 @@
  * (usually a `Button` in a `PageHeader` actions slot). `Dialog.Root`'s
  * defaults provide focus trapping, Escape/backdrop dismissal, scroll
  * locking, and focus restoration to the trigger on close for free
- * (`Dialog.Portal` keeps `keepMounted={false}`, same as the nav drawer —
- * the popup is unmounted while closed).
+ * (`Dialog.Portal` keeps `keepMounted={false}`, same as the nav drawer — the
+ * popup is unmounted while closed).
  *
  * Slots: `title` (required — the dialog's accessible name, wired via
  * `Dialog.Title`), optional `description`, `children` (dialog body), and
@@ -67,29 +67,29 @@ function ModalDialog({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-40 bg-black/50" />
+        <Dialog.Backdrop className="fixed inset-0 z-40 bg-brand-navy/35 backdrop-blur-[2px]" />
         <Dialog.Popup
           initialFocus={initialFocus}
           finalFocus={finalFocus}
           className={cn(
-            "fixed left-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col gap-6 overflow-y-auto rounded-lg border border-border bg-background p-6 shadow-lg outline-none",
+            "fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col gap-6 overflow-y-auto rounded-xl border border-brand-border bg-brand-surface p-6 shadow-lift outline-none",
             className
           )}
         >
           <header className="flex items-start justify-between gap-4">
             <div className="min-w-0 space-y-1">
-              <Dialog.Title className="text-lg font-semibold tracking-tight">
+              <Dialog.Title className="font-heading text-lg font-bold tracking-tight text-brand-navy">
                 {title}
               </Dialog.Title>
               {description ? (
-                <Dialog.Description className="text-sm text-muted-foreground">
+                <Dialog.Description className="text-sm leading-relaxed text-brand-muted">
                   {description}
                 </Dialog.Description>
               ) : null}
             </div>
             <Dialog.Close
               aria-label="Cerrar"
-              className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-transparent text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-transparent text-brand-muted outline-none transition-colors hover:bg-brand-surface-sunken hover:text-brand-navy focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <X aria-hidden="true" className="size-4" />
             </Dialog.Close>
