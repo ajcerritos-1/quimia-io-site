@@ -1,5 +1,5 @@
 # generated: 2026-08-02
-# last_updated: 2026-08-24
+# last_updated: 2026-12-24
 # project: quimiaio
 # project_key: NOKEY
 # tracking_system: file-system
@@ -33,9 +33,13 @@
 # - Stories can be worked in parallel if team capacity allows
 # - Developer typically creates next story after previous one is 'done' to incorporate learnings
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
+# - Starting with Epic 2, work is tracked with OpenSpec changes under
+#   `openspec/changes/archive/<date>-<change>/` (proposal, specs, tasks,
+#   verify-report, archive-report) instead of per-story files in this folder.
+#   Story statuses below are synced from those archives.
 
 generated: 2026-08-02
-last_updated: 2026-08-24
+last_updated: 2026-12-24
 project: quimiaio
 project_key: NOKEY
 tracking_system: file-system
@@ -50,9 +54,13 @@ development_status:
   1-5-base-app-shell-responsive-layout: done
   epic-1-retrospective: optional
 
-  epic-2: backlog
-  2-1-supporting-catalogs-methods-techniques-equipment-containers-sample-types: backlog
-  2-2-study-catalog: backlog
+  epic-2: in-progress
+  # 2.1: OpenSpec changes `catalog-schema-supporting` (archived 2026-10-16)
+  #      + `configuracion-catalog-crud` (archived 2026-10-12).
+  2-1-supporting-catalogs-methods-techniques-equipment-containers-sample-types: done
+  # 2.2: OpenSpec changes `study-schema` (slice 1/2) + `configuracion-study-crud`
+  #      (slice 2/2), both archived 2026-12-22, verification PASS.
+  2-2-study-catalog: done
   2-3-analyte-catalog-including-calculated-formulas: backlog
   2-4-reference-ranges-by-age-sex-with-inline-edit-audit: backlog
   2-5-packages-profiles: backlog
