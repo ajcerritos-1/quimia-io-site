@@ -270,15 +270,14 @@ describe("analyte_schema — defaults, nullability, uniqueness, identity", () =>
     expect(sql).not.toMatch(/^\s*COPY\b/im);
   });
 
-  it("fresh branch starts with no seed analytes for a new tenant", async () => {
+  it("a new tenant starts with zero analytes through the RLS-scoped app role", async () => {
     const fresh = `tenant-analyte-empty-${randomUUID()}`;
     await owner.query(
       `INSERT INTO "tenant" (id, slug, name, "updatedAt") VALUES ($1, $2, $3, now())`,
       [fresh, `lab-analyte-empty-${randomUUID()}`, "Empty Lab"],
     );
-    const { rows } = await asTenant(owner, fresh, (c) =>
-      c.query(`SELECT COUNT(*)::int AS count FROM "analyte"`),
-    );
-    expect(rows[0].count).toBe(0);
+    const { scoped } = await import("../../../src/shared/db");
+    const db = scoped({ tenantId: fresh, role: "admin" });
+    await expect(db.analyte.count()).resolves.toBe(0);
   });
 });

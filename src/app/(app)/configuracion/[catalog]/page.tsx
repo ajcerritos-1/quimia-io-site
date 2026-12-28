@@ -10,6 +10,7 @@
  * Catalog Slug Contract" scenarios.
  */
 import "server-only";
+import { Suspense } from "react";
 import { randomUUID } from "node:crypto";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
@@ -26,6 +27,7 @@ import {
 } from "@/modules/catalog/registry";
 import { PageContainer } from "@/components/ui/page-container";
 import { PageHeader } from "@/components/ui/page-header";
+import { PageSkeleton } from "@/components/ui/page-skeleton";
 import { CatalogCreateDialog } from "@/modules/catalog/ui/catalog-create-dialog";
 import { CatalogTable } from "@/modules/catalog/ui/catalog-table";
 
@@ -36,9 +38,9 @@ function resolveCatalog(slug: string): CatalogKindDef | undefined {
   return (CATALOGS as Record<string, CatalogKindDef | undefined>)[slug];
 }
 
-async function loadRows(
-  kind: CatalogKindDef,
-): Promise<SerializedCatalogRow[]> {
+/** Gate first, before the Suspense boundary, so non-admin access is a real
+ *  HTTP 404 instead of a streamed 200 that later shows the not-found UI. */
+async function authorizeCatalog(kind: CatalogKindDef) {
   const requestHeaders = await headers();
   const tenantId = requestHeaders.get("x-tenant-id");
   if (!tenantId || tenantId === UNRESOLVED_TENANT) notFound();
@@ -47,11 +49,7 @@ async function loadRows(
   try {
     return await requireCatalogAdmin(
       { headers: requestHeaders, tenantId, requestId },
-      async (actor) =>
-        listCatalogRows(kind.slug, {
-          tenantId: actor.tenantId,
-          role: actor.role,
-        }),
+      async (actor) => ({ tenantId: actor.tenantId, role: actor.role }),
       { entity: kind.entity },
     );
   } catch (error) {
@@ -61,16 +59,21 @@ async function loadRows(
   }
 }
 
-export default async function ConfiguracionCatalogPage({
-  params,
-}: {
-  params: Promise<{ catalog: string }>;
-}) {
-  const { catalog } = await params;
-  const kind = resolveCatalog(catalog);
-  if (!kind) notFound();
+async function loadRows(
+  kind: CatalogKindDef,
+  ctx: Awaited<ReturnType<typeof authorizeCatalog>>,
+): Promise<SerializedCatalogRow[]> {
+  return listCatalogRows(kind.slug, ctx);
+}
 
-  const rows = await loadRows(kind);
+async function CatalogContent({
+  kind,
+  ctx,
+}: {
+  kind: CatalogKindDef;
+  ctx: Awaited<ReturnType<typeof authorizeCatalog>>;
+}) {
+  const rows = await loadRows(kind, ctx);
 
   return (
     <PageContainer>
@@ -83,5 +86,25 @@ export default async function ConfiguracionCatalogPage({
 
       <CatalogTable kind={kind.slug} rows={rows} />
     </PageContainer>
+  );
+}
+
+export default async function ConfiguracionCatalogPage({
+  params,
+}: {
+  params: Promise<{ catalog: string }>;
+}) {
+  const { catalog } = await params;
+  const kind = resolveCatalog(catalog);
+  if (!kind) notFound();
+
+  const ctx = await authorizeCatalog(kind);
+
+  return (
+    <Suspense
+      fallback={<PageSkeleton label="Cargando catálogo…" variant="table" />}
+    >
+      <CatalogContent kind={kind} ctx={ctx} />
+    </Suspense>
   );
 }

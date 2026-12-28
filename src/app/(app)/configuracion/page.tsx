@@ -22,6 +22,7 @@
  * logic and every user-facing string/route are unchanged.
  */
 import "server-only";
+import { Suspense } from "react";
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { headers } from "next/headers";
@@ -53,6 +54,7 @@ import { ANALYTE, analyteHref } from "@/modules/catalog/analyte-registry";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageContainer } from "@/components/ui/page-container";
 import { PageHeader } from "@/components/ui/page-header";
+import { PageSkeleton } from "@/components/ui/page-skeleton";
 
 interface HubData {
   stats: Record<CatalogSlug, number>;
@@ -77,7 +79,9 @@ const CARD_ICONS: Record<string, LucideIcon> = {
   [ANALYTE.slug]: Atom,
 };
 
-async function loadHub(): Promise<HubData> {
+/** Gate first, before the Suspense boundary, so non-admin access is a real
+ *  HTTP 404 instead of a streamed 200 that later shows the not-found UI. */
+async function authorizeHub() {
   const requestHeaders = await headers();
   const tenantId = requestHeaders.get("x-tenant-id");
   if (!tenantId || tenantId === UNRESOLVED_TENANT) notFound();
@@ -86,15 +90,7 @@ async function loadHub(): Promise<HubData> {
   try {
     return await requireCatalogAdmin(
       { headers: requestHeaders, tenantId, requestId },
-      async (actor) => {
-        const ctx = { tenantId: actor.tenantId, role: actor.role };
-        const [stats, activeStudies, activeAnalytes] = await Promise.all([
-          getCatalogStats(ctx),
-          countActiveStudies(ctx),
-          countActiveAnalytes(ctx),
-        ]);
-        return { stats, activeStudies, activeAnalytes };
-      },
+      async (actor) => ({ tenantId: actor.tenantId, role: actor.role }),
       { entity: "Catalog" },
     );
   } catch (error) {
@@ -104,8 +100,21 @@ async function loadHub(): Promise<HubData> {
   }
 }
 
-export default async function ConfiguracionPage() {
-  const { stats, activeStudies, activeAnalytes } = await loadHub();
+async function loadHub(ctx: Awaited<ReturnType<typeof authorizeHub>>): Promise<HubData> {
+  const [stats, activeStudies, activeAnalytes] = await Promise.all([
+    getCatalogStats(ctx),
+    countActiveStudies(ctx),
+    countActiveAnalytes(ctx),
+  ]);
+  return { stats, activeStudies, activeAnalytes };
+}
+
+async function HubContent({
+  ctx,
+}: {
+  ctx: Awaited<ReturnType<typeof authorizeHub>>;
+}) {
+  const { stats, activeStudies, activeAnalytes } = await loadHub(ctx);
   const slugs = Object.keys(CATALOGS) as CatalogSlug[];
 
   const cards: HubCard[] = [
@@ -179,5 +188,17 @@ export default async function ConfiguracionPage() {
         })}
       </div>
     </PageContainer>
+  );
+}
+
+export default async function ConfiguracionPage() {
+  const ctx = await authorizeHub();
+
+  return (
+    <Suspense
+      fallback={<PageSkeleton label="Cargando configuración…" variant="grid" />}
+    >
+      <HubContent ctx={ctx} />
+    </Suspense>
   );
 }

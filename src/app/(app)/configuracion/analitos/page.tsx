@@ -7,6 +7,7 @@
  * visitor is redirected to sign in, a non-admin gets a 404.
  */
 import "server-only";
+import { Suspense } from "react";
 import { randomUUID } from "node:crypto";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
@@ -19,11 +20,14 @@ import {
 } from "@/modules/catalog/server/analyte-queries";
 import { PageContainer } from "@/components/ui/page-container";
 import { PageHeader } from "@/components/ui/page-header";
+import { PageSkeleton } from "@/components/ui/page-skeleton";
 import { AnalyteCreateDialog } from "@/modules/catalog/ui/analyte-create-dialog";
 import { AnalyteTable } from "@/modules/catalog/ui/analyte-table";
 import type { AnalyteRow } from "@/modules/catalog/ui/analyte-form";
 
-async function loadAnalytes(): Promise<AnalyteRow[]> {
+/** Gate first, before the Suspense boundary, so non-admin access is a real
+ *  HTTP 404 instead of a streamed 200 that later shows the not-found UI. */
+async function authorizeAnalytes() {
   const requestHeaders = await headers();
   const tenantId = requestHeaders.get("x-tenant-id");
   if (!tenantId || tenantId === UNRESOLVED_TENANT) notFound();
@@ -32,11 +36,7 @@ async function loadAnalytes(): Promise<AnalyteRow[]> {
   try {
     return await requireCatalogAdmin(
       { headers: requestHeaders, tenantId, requestId },
-      async (actor) => {
-        const ctx = { tenantId: actor.tenantId, role: actor.role };
-        const rows: SerializedAnalyteRow[] = await listAnalyteRows(ctx);
-        return rows.map((row) => ({ ...row }) satisfies AnalyteRow);
-      },
+      async (actor) => ({ tenantId: actor.tenantId, role: actor.role }),
       { entity: "Analyte" },
     );
   } catch (error) {
@@ -46,8 +46,19 @@ async function loadAnalytes(): Promise<AnalyteRow[]> {
   }
 }
 
-export default async function AnalitosPage() {
-  const rows = await loadAnalytes();
+async function loadAnalytes(
+  ctx: Awaited<ReturnType<typeof authorizeAnalytes>>,
+): Promise<AnalyteRow[]> {
+  const rows: SerializedAnalyteRow[] = await listAnalyteRows(ctx);
+  return rows.map((row) => ({ ...row }) satisfies AnalyteRow);
+}
+
+async function AnalytesContent({
+  ctx,
+}: {
+  ctx: Awaited<ReturnType<typeof authorizeAnalytes>>;
+}) {
+  const rows = await loadAnalytes(ctx);
 
   return (
     <PageContainer>
@@ -60,5 +71,17 @@ export default async function AnalitosPage() {
 
       <AnalyteTable rows={rows} />
     </PageContainer>
+  );
+}
+
+export default async function AnalitosPage() {
+  const ctx = await authorizeAnalytes();
+
+  return (
+    <Suspense
+      fallback={<PageSkeleton label="Cargando analitos…" variant="table" />}
+    >
+      <AnalytesContent ctx={ctx} />
+    </Suspense>
   );
 }

@@ -15,6 +15,7 @@
  * ids, so the mapping is explicit — a direct pass would not type-check.
  */
 import "server-only";
+import { Suspense } from "react";
 import { randomUUID } from "node:crypto";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
@@ -28,6 +29,7 @@ import {
 } from "@/modules/catalog/server/study-queries";
 import { PageContainer } from "@/components/ui/page-container";
 import { PageHeader } from "@/components/ui/page-header";
+import { PageSkeleton } from "@/components/ui/page-skeleton";
 import { StudyCreateDialog } from "@/modules/catalog/ui/study-create-dialog";
 import { StudyTable } from "@/modules/catalog/ui/study-table";
 import type {
@@ -53,7 +55,9 @@ function toStudyRow(row: SerializedStudyRow): StudyRow {
   };
 }
 
-async function loadEstudios(): Promise<EstudiosData> {
+/** Gate first, before the Suspense boundary, so non-admin access is a real
+ *  HTTP 404 instead of a streamed 200 that later shows the not-found UI. */
+async function authorizeEstudios() {
   const requestHeaders = await headers();
   const tenantId = requestHeaders.get("x-tenant-id");
   if (!tenantId || tenantId === UNRESOLVED_TENANT) notFound();
@@ -62,14 +66,7 @@ async function loadEstudios(): Promise<EstudiosData> {
   try {
     return await requireCatalogAdmin(
       { headers: requestHeaders, tenantId, requestId },
-      async (actor) => {
-        const ctx = { tenantId: actor.tenantId, role: actor.role };
-        const [rows, options] = await Promise.all([
-          listStudyRows(ctx),
-          getStudyFormOptions(ctx),
-        ]);
-        return { rows: rows.map(toStudyRow), options };
-      },
+      async (actor) => ({ tenantId: actor.tenantId, role: actor.role }),
       { entity: "Study" },
     );
   } catch (error) {
@@ -79,8 +76,22 @@ async function loadEstudios(): Promise<EstudiosData> {
   }
 }
 
-export default async function EstudiosPage() {
-  const { rows, options } = await loadEstudios();
+async function loadEstudios(
+  ctx: Awaited<ReturnType<typeof authorizeEstudios>>,
+): Promise<EstudiosData> {
+  const [rows, options] = await Promise.all([
+    listStudyRows(ctx),
+    getStudyFormOptions(ctx),
+  ]);
+  return { rows: rows.map(toStudyRow), options };
+}
+
+async function EstudiosContent({
+  ctx,
+}: {
+  ctx: Awaited<ReturnType<typeof authorizeEstudios>>;
+}) {
+  const { rows, options } = await loadEstudios(ctx);
 
   return (
     <PageContainer>
@@ -93,5 +104,17 @@ export default async function EstudiosPage() {
 
       <StudyTable rows={rows} options={options} />
     </PageContainer>
+  );
+}
+
+export default async function EstudiosPage() {
+  const ctx = await authorizeEstudios();
+
+  return (
+    <Suspense
+      fallback={<PageSkeleton label="Cargando estudios…" variant="table" />}
+    >
+      <EstudiosContent ctx={ctx} />
+    </Suspense>
   );
 }
