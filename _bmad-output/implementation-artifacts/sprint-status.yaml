@@ -1,5 +1,5 @@
 # generated: 2026-08-02
-# last_updated: 2026-12-27
+# last_updated: 2026-12-28
 # project: quimiaio
 # project_key: NOKEY
 # tracking_system: file-system
@@ -39,7 +39,7 @@
 #   Story statuses below are synced from those archives.
 
 generated: 2026-08-02
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 project: quimiaio
 project_key: NOKEY
 tracking_system: file-system
@@ -69,8 +69,13 @@ development_status:
   #      See verify-report.md addenda in both archives.
   2-3-analyte-catalog-including-calculated-formulas: done
   # 2.4: OpenSpec changes `analyte-range-schema` (slice 1/2) +
-  #      `configuracion-analyte-ranges` (slice 2/2).
-  2-4-reference-ranges-by-age-sex-with-inline-edit-audit: in-progress
+  #      `configuracion-analyte-ranges` (slice 2/2), both archived 2026-12-28.
+  #      Verification PASS: unit 19 files / 198 tests; integration 4 range files
+  #      / 53 tests + Story 2.3 regression 38 tests on disposable Neon dev
+  #      DB/role; full Playwright e2e 36/36 PASS (7.3m); inline range editor +
+  #      audited create/update/delete; migration 20261228090000_analyte_ref
+  #      applied on dev.
+  2-4-reference-ranges-by-age-sex-with-inline-edit-audit: done
   2-5-packages-profiles: backlog
   2-6-results-pdf-header-customization: backlog
   epic-2-retrospective: optional
