@@ -62,10 +62,15 @@ development_status:
   #      (slice 2/2), both archived 2026-12-22, verification PASS.
   2-2-study-catalog: done
   # 2.3: OpenSpec changes `analyte-schema` (slice 1/2) + `configuracion-analyte-crud`
-  #      (slice 2/2), both archived 2026-12-27. Local gates PASS; integration/e2e
-  #      suites authored, execution pending Neon API/auth credentials.
+  #      (slice 2/2), both archived 2026-12-27. Follow-up verification 2026-12-28:
+  #      integration 3 files / 38 tests PASS on disposable Neon dev DB/role;
+  #      full Playwright e2e 35/35 PASS (7.5m) against a built server; soft-404
+  #      fix (removed route-level loading.tsx, guard before explicit Suspense).
+  #      See verify-report.md addenda in both archives.
   2-3-analyte-catalog-including-calculated-formulas: done
-  2-4-reference-ranges-by-age-sex-with-inline-edit-audit: backlog
+  # 2.4: OpenSpec changes `analyte-range-schema` (slice 1/2) +
+  #      `configuracion-analyte-ranges` (slice 2/2).
+  2-4-reference-ranges-by-age-sex-with-inline-edit-audit: in-progress
   2-5-packages-profiles: backlog
   2-6-results-pdf-header-customization: backlog
   epic-2-retrospective: optional

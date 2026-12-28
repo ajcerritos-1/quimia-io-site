@@ -132,3 +132,17 @@ None.
 **PASS** — the `analyte` table, `AnalyteType` enum, constraints, GRANT, FORCE RLS, and `tenant_isolation` policy match the spec and design on the live Neon `dev` database; local unit, type-check, lint, and build gates pass. Integration suites are authored and ready, pending Neon API credentials.
 
 **Recommended next step**: `archive`.
+
+## Addendum — Integration Suites Executed (2026-12-27/28)
+
+The ENVIRONMENT gap (W1) was closed locally without Neon API branch credentials by provisioning a **disposable database + temporary login role** on the persistent Neon `dev` branch: the temp role is granted `quimia_app` (`GRANT quimia_app TO <temp_role>`) and the app connection string appends `options=-c role=quimia_app`, so every runtime query runs through the real `quimia_app` RLS/GRANT path; `prisma migrate deploy` applied all 7 migrations fresh via the owner role. The temp database and role were dropped after the run (cleanup verified: no `quimia_*` databases or `it_runner_*`/`e2e_runner_*` roles remain).
+
+| # | Command / Check | Exit / Result | Observed output |
+|---|---|---|---|
+| A1 | Fresh migration deploy on disposable DB | 0 | 7 migrations applied (including `20261227120000_analyte`) |
+| A2 | Integration: `analyte-schema.test.ts`, `analyte-rls.test.ts`, `analyte-crud.test.ts` | 0 | `Test Files 3 passed (3)`, `Tests 38 passed (38)` |
+| A3 | Unit gate after fix | 0 | `Test Files 17 passed (17)`, `Tests 134 passed (134)` (`tsc --noEmit` and `npm run lint` clean) |
+
+Fix made during execution: the last test in `analyte-schema.test.ts` now counts through `scoped({ tenantId: fresh, role: "admin" }).analyte.count()` (expecting 0) instead of an owner-query count; the owner connection bypasses RLS, so the earlier assertion could not prove fail-closed tenant isolation. Renamed to "a new tenant starts with zero analytes through the RLS-scoped app role".
+
+Result: all 17 `analyte-catalog` scenarios are now **EXECUTED PASS** against a real Postgres database; W1 is resolved. (A later full-suite regression attempt across all integration files was interrupted by Neon/DNS connectivity loss — `getaddrinfo ENOTFOUND` / `Connection terminated unexpectedly` — so it is not counted as evidence; only the targeted Story 2.3 suites are reported.)

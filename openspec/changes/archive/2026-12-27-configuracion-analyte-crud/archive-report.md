@@ -66,3 +66,10 @@ Post-merge check: `openspec/specs/` contains no leftover delta markers (`# Delta
 ## SDD Cycle Complete
 
 The change is archived. Implementation: complete (21/21 tasks, commit `cb3e9f7`). Verification: PASS on local gates/static checks; integration/e2e execution is a recorded ENVIRONMENT follow-up. No active changes remain under `openspec/changes/` (only `archive/`).
+
+## Addendum — Follow-up Verification (2026-12-27/28)
+
+- **W1 closed**: integration suites passed `3 files / 38 tests` on a disposable Neon `dev` database with a temporary `quimia_app` role; full Playwright e2e suite passed `35 passed (7.5m)` against a built Next server on `:3100` (including all 7 `analitos.spec.ts` tests and the 7-card `configuracion.spec.ts`).
+- **Soft-404 fix**: route-level `loading.tsx` files were removed from the five admin-gated routes and each page now runs its auth/role gate before an explicit `<Suspense>` boundary for data loading, so non-admin access is a real HTTP 404 instead of a streamed 200. See `verify-report.md` Addendum.
+- **Test fix**: `analyte-schema.test.ts` last test counts via `scoped()` (app role) instead of the RLS-bypassing owner connection.
+- All disposable databases/roles and the temp server were torn down; temp harness scripts removed.

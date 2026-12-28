@@ -159,3 +159,21 @@ None.
 **PASS (local gates) / integration + e2e pending environment** — Registry, formula parser, Zod schemas, queries, four audited actions, four wrappers, UI, static route, and the seventh hub card are implemented per spec/design; unit tests (134 total including 41 new), `tsc --noEmit`, `eslint`, and `next build` (with `/configuracion/analitos` in the route table) all pass; no forbidden imports, no bare Prisma, no `eval`. Integration and e2e suites are authored and type-checked, blocked only by missing Neon/auth credentials.
 
 **Recommended next step**: `archive` (run the authored integration/e2e suites in CI or a credentialed environment as a follow-up; environment gap recorded transparently).
+
+## Addendum — Integration + E2E Executed (2026-12-27/28)
+
+The ENVIRONMENT gap (W1) was closed locally with a disposable database + temporary `quimia_app`-granted role on the persistent Neon `dev` branch (fresh `prisma migrate deploy`, 7 migrations), a manually built/started Next server on `:3100` pointed at that database, and Playwright (`E2E_REUSE_SERVER=1`, Chromium installed locally). All temporary resources were dropped afterwards (verified: no leftover temp databases/roles, port 3100 closed).
+
+| # | Command / Check | Exit / Result | Observed output |
+|---|---|---|---|
+| A1 | Integration: `analyte-schema.test.ts`, `analyte-rls.test.ts`, `analyte-crud.test.ts` | 0 | `Test Files 3 passed (3)`, `Tests 38 passed (38)` |
+| A2 | E2E: full Playwright suite (7 spec files: `analitos`, `app-shell`, `configuracion`, `estudios`, `sign-in`, `usuarios`) | 0 | `35 passed (7.5m)` — including all 7 `analitos.spec.ts` tests and the updated `configuracion.spec.ts` (7 cards, "0 elementos" ×7) |
+| A3 | Gates after the soft-404 fix | 0 | `npx vitest run`: `18 passed / 151 tests` with the additive Story 2.4 pure-helper tests present (Story 2.3 baseline `17 passed / 134 tests`); `tsc --noEmit`, `npm run lint`, `next build` all green |
+
+### Soft-404 root cause and fix (found by executing the e2e suite)
+
+- **Symptom**: non-admin/unknown-slug tests for `/configuracion`, `/configuracion/[catalog]`, `/configuracion/estudios`, `/configuracion/analitos`, and `/usuarios` expected HTTP 404 but received HTTP 200 showing the not-found UI (soft 404). This affected pre-existing Story 2.1/2.2 tests too, not an Analyte regression.
+- **Root cause**: route-level `loading.tsx` files created an implicit Suspense boundary around each page. `notFound()` thrown inside the suspended page streamed after the response had already committed status 200.
+- **Fix**: removed the five route-level `loading.tsx` files (`usuarios`, `configuracion` hub, `configuracion/[catalog]`, `configuracion/estudios`, `configuracion/analitos`) and restructured each page so the auth/role gate runs **before** an explicit `<Suspense fallback={<PageSkeleton … />}>` that wraps only data loading. HTTP status is now a real 404 while the skeleton UX is preserved. Rule for future admin-gated routes: guard first, then explicit Suspense; do not add route-level `loading.tsx`.
+
+Result: all 34 `analyte-administration` scenarios and the 5 `catalog-administration` delta scenarios are now **EXECUTED** against a real database and a real browser; W1 is resolved.

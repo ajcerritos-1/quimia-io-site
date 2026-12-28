@@ -55,3 +55,9 @@ Post-merge check: `openspec/specs/analyte-catalog/spec.md` has no `# Delta for` 
 ## SDD Cycle Complete
 
 The change is archived. Implementation: complete (12/12 tasks, commit `cb3e9f7`). Verification: PASS (schema/migration live-verified on Neon `dev`; integration execution pending Neon API credentials, recorded transparently).
+
+## Addendum — Follow-up Verification (2026-12-27/28)
+
+- **W1 closed**: the three Story 2.3 integration suites (`analyte-schema`, `analyte-rls`, `analyte-crud`) executed against a real disposable Postgres database on Neon `dev` via a temporary `quimia_app`-granted role with `options=-c role=quimia_app`; fresh `prisma migrate deploy` applied all 7 migrations. Result: **3 files / 38 tests passed**. See `verify-report.md` Addendum.
+- Fix: `analyte-schema.test.ts` last test now counts via `scoped()` as the app role (owner bypasses RLS) and is renamed accordingly.
+- Disposable DB/role were dropped after the run.
