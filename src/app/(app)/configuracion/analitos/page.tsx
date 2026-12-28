@@ -18,6 +18,11 @@ import {
   listAnalyteRows,
   type SerializedAnalyteRow,
 } from "@/modules/catalog/server/analyte-queries";
+import {
+  listAnalyteRangeRows,
+  type SerializedAnalyteRangeRow,
+} from "@/modules/catalog/server/analyte-range-queries";
+import type { AnalyteRangeRow } from "@/modules/catalog/analyte-range-schemas";
 import { PageContainer } from "@/components/ui/page-container";
 import { PageHeader } from "@/components/ui/page-header";
 import { PageSkeleton } from "@/components/ui/page-skeleton";
@@ -48,9 +53,16 @@ async function authorizeAnalytes() {
 
 async function loadAnalytes(
   ctx: Awaited<ReturnType<typeof authorizeAnalytes>>,
-): Promise<AnalyteRow[]> {
-  const rows: SerializedAnalyteRow[] = await listAnalyteRows(ctx);
-  return rows.map((row) => ({ ...row }) satisfies AnalyteRow);
+): Promise<{ rows: AnalyteRow[]; ranges: AnalyteRangeRow[] }> {
+  // One scoped read per table, in parallel: no per-row range query loop.
+  const [analyteRows, rangeRows]: [
+    SerializedAnalyteRow[],
+    SerializedAnalyteRangeRow[],
+  ] = await Promise.all([listAnalyteRows(ctx), listAnalyteRangeRows(ctx)]);
+  return {
+    rows: analyteRows.map((row) => ({ ...row }) satisfies AnalyteRow),
+    ranges: rangeRows.map((range) => ({ ...range }) satisfies AnalyteRangeRow),
+  };
 }
 
 async function AnalytesContent({
@@ -58,7 +70,7 @@ async function AnalytesContent({
 }: {
   ctx: Awaited<ReturnType<typeof authorizeAnalytes>>;
 }) {
-  const rows = await loadAnalytes(ctx);
+  const { rows, ranges } = await loadAnalytes(ctx);
 
   return (
     <PageContainer>
@@ -69,7 +81,7 @@ async function AnalytesContent({
         actions={<AnalyteCreateDialog />}
       />
 
-      <AnalyteTable rows={rows} />
+      <AnalyteTable rows={rows} ranges={ranges} />
     </PageContainer>
   );
 }

@@ -89,3 +89,45 @@ export async function insertAnalyte(
   }
   return id;
 }
+
+export interface AnalyteRangeFixtureFields {
+  analyteId: string;
+  ageMin?: number;
+  ageMax?: number;
+  ageUnit?: "DAYS" | "WEEKS" | "YEARS";
+  sex?: "M" | "F" | null;
+  vrLow?: string;
+  vrHigh?: string;
+}
+
+/**
+ * Inserts an `analyte_ref` row through the owner connection inside a
+ * tenant-scoped transaction (FORCE RLS applies to the owner too). Defaults
+ * describe a valid both-sexes 0..30 DAYS range (10..20).
+ */
+export async function insertAnalyteRange(
+  client: Client,
+  tenantId: string,
+  fields: AnalyteRangeFixtureFields,
+): Promise<string> {
+  const id = `analyte-ref-${randomUUID()}`;
+  await asTenant(client, tenantId, (c) =>
+    c.query(
+      `INSERT INTO "analyte_ref"
+         (id, "tenantId", "analyteId", "ageMin", "ageMax", "ageUnit", sex, "vrLow", "vrHigh", "updatedAt")
+       VALUES ($1, $2, $3, $4, $5, $6::"AgeUnit", $7::"Sex", $8::numeric, $9::numeric, now())`,
+      [
+        id,
+        tenantId,
+        fields.analyteId,
+        fields.ageMin ?? 0,
+        fields.ageMax ?? 30,
+        fields.ageUnit ?? "DAYS",
+        fields.sex ?? null,
+        fields.vrLow ?? "10",
+        fields.vrHigh ?? "20",
+      ],
+    ),
+  );
+  return id;
+}

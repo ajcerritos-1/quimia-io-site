@@ -1,11 +1,14 @@
 /**
- * Story 2.3 (change 2/2) — the "Analitos" admin CRUD surface. Exercises the
+ * Story 2.3 (change 2/2) — the "Analitos" admin CRUD surface; extended by
+ * Story 2.4 (slice 2/2) with the inline reference-range editor. Exercises the
  * user-visible flow end to end against the real server harness:
  * the seventh hub card with its active count, the static
  * `/configuracion/analitos` route, numeric create storing unit and decimals,
  * the conditional formula field for calculated analytes (validation error then
  * success), the edit pre-fill, lifecycle badge flips, the duplicate-code error,
- * the non-admin 404 gate, and the unauthenticated redirect.
+ * the inline "Rangos" editor for `REFERENCED` analytes (add/edit/overlap/delete
+ * with audit verification via the owner client), the non-admin 404 gate, and
+ * the unauthenticated redirect.
  *
  * Pattern: `tests/e2e/estudios.spec.ts` (seed tenant/user via the owner
  * client, sign in through the real `/sign-in` UI, drive the rendered page).
@@ -274,6 +277,236 @@ test.describe("Analitos admin CRUD (Story 2.3)", () => {
     await expect(page.getByRole("row", { name: new RegExp(code) })).toHaveCount(
       1,
     );
+  });
+
+  test("an admin manages reference ranges inline with audit, and numeric rows have no Rangos control", async ({
+    page,
+  }) => {
+    const stamp = Date.now();
+    const numericCode = `NUM${stamp}`;
+    const refCode = `REF${stamp}`;
+    const refName = `REFERENCIADO E2E ${stamp}`;
+
+    const { tenant, admin } = await withOwnerClient(async (client) => {
+      const tenant = await seedTenant(client);
+      const admin = await seedUser(client, tenant.tenantId, PASSWORD, "admin");
+      await insertAnalyte(client, tenant.tenantId, {
+        code: numericCode,
+        name: `NUMERICO E2E ${stamp}`,
+        type: "NUMERIC",
+      });
+      return { tenant, admin };
+    });
+
+    await signInViaUi(page, tenant.slug, admin.email);
+    await page.goto(tenantUrl(tenant.slug, "/configuracion/analitos"));
+
+    // Non-referenced rows never render the "Rangos" control.
+    const numericRow = page.getByRole("row", {
+      name: new RegExp(numericCode),
+    });
+    await expect(numericRow).toBeVisible();
+    await expect(
+      numericRow.getByRole("button", { name: /rangos/i }),
+    ).toHaveCount(0);
+
+    // Create a REFERENCED analyte through the existing create dialog.
+    await page.getByRole("button", { name: /crear analito/i }).click();
+    const createDialog = page.getByRole("dialog");
+    await expect(createDialog).toBeVisible();
+    await createDialog.getByLabel(/^código$/i).fill(refCode);
+    await createDialog.getByLabel(/^nombre$/i).fill(refName);
+    await createDialog
+      .getByLabel(/^tipo de resultado$/i)
+      .selectOption("REFERENCED");
+    await createDialog
+      .getByRole("button", { name: /crear analito/i })
+      .click();
+    await expect(createDialog).not.toBeVisible();
+
+    const refRow = page.getByRole("row", { name: new RegExp(refCode) });
+    await expect(refRow).toBeVisible();
+    await expect(refRow).toContainText("Referenciado");
+    const rangesToggle = refRow.getByRole("button", { name: /rangos/i });
+    await expect(rangesToggle).toHaveText("Rangos (0)");
+    await expect(rangesToggle).toHaveAttribute("aria-expanded", "false");
+
+    // Expand the inline editor directly inside the list (no navigation/modal).
+    await rangesToggle.click();
+    await expect(rangesToggle).toHaveAttribute("aria-expanded", "true");
+    await expect(page).toHaveURL(
+      new RegExp(`/configuracion/analitos$`),
+    );
+    const editor = page.getByTestId("analyte-ranges-inline");
+    await expect(editor).toBeVisible();
+    await expect(
+      editor.getByText("Este analito aún no tiene rangos de referencia."),
+    ).toBeVisible();
+
+    // Add the first range inline: 0..30 Días, Ambos, VR 10..20.
+    const addForm = page.getByTestId("range-add-form");
+    await addForm.getByLabel(/^edad mínima$/i).fill("0");
+    await addForm.getByLabel(/^edad máxima$/i).fill("30");
+    await addForm.getByLabel(/^unidad de edad$/i).selectOption("DAYS");
+    await addForm.getByLabel(/^sexo$/i).selectOption("");
+    await addForm.getByLabel(/^vr bajo$/i).fill("10");
+    await addForm.getByLabel(/^vr alto$/i).fill("20");
+    await addForm.getByRole("button", { name: /agregar rango/i }).click();
+
+    const rangeForms = page.getByTestId(/^range-form-/);
+    await expect(rangeForms).toHaveCount(1);
+    await expect(page.getByTestId("range-notice")).toHaveText(
+      "Rango guardado correctamente.",
+    );
+    await expect(
+      refRow.getByRole("button", { name: /rangos/i }),
+    ).toHaveText("Rangos (1)");
+
+    const rangeForm = rangeForms.first();
+    await expect(rangeForm.getByLabel(/^edad mínima$/i)).toHaveValue("0");
+    await expect(rangeForm.getByLabel(/^edad máxima$/i)).toHaveValue("30");
+    await expect(
+      rangeForm.getByLabel(/^unidad de edad$/i).locator("option:checked"),
+    ).toHaveText("Días");
+    await expect(
+      rangeForm.getByLabel(/^sexo$/i).locator("option:checked"),
+    ).toHaveText("Ambos");
+    await expect(rangeForm.getByLabel(/^vr bajo$/i)).toHaveValue("10");
+    await expect(rangeForm.getByLabel(/^vr alto$/i)).toHaveValue("20");
+
+    // Edit VR alto inline: 20 -> 25.
+    await rangeForm.getByLabel(/^vr alto$/i).fill("25");
+    await rangeForm.getByRole("button", { name: /^guardar$/i }).click();
+    await expect(page.getByTestId("range-notice")).toHaveText(
+      "Cambios guardados correctamente.",
+    );
+    await expect(rangeForms).toHaveCount(1);
+    await expect(rangeForms.first().getByLabel(/^vr alto$/i)).toHaveValue("25");
+    await expect(
+      refRow.getByRole("button", { name: /rangos/i }),
+    ).toHaveText("Rangos (1)");
+
+    // Overlapping add (1..2 Semanas, Ambos) shows a visible error, preserves
+    // the existing range row, and creates nothing.
+    const addFormAgain = page.getByTestId("range-add-form");
+    await addFormAgain.getByLabel(/^edad mínima$/i).fill("1");
+    await addFormAgain.getByLabel(/^edad máxima$/i).fill("2");
+    await addFormAgain.getByLabel(/^unidad de edad$/i).selectOption("WEEKS");
+    await addFormAgain.getByLabel(/^sexo$/i).selectOption("");
+    await addFormAgain.getByLabel(/^vr bajo$/i).fill("30");
+    await addFormAgain.getByLabel(/^vr alto$/i).fill("40");
+    await addFormAgain
+      .getByRole("button", { name: /agregar rango/i })
+      .click();
+    await expect(addFormAgain.getByRole("alert")).toContainText(
+      /ya existe un rango de referencia traslapado/i,
+    );
+    await expect(rangeForms).toHaveCount(1);
+    await expect(rangeForms.first().getByLabel(/^vr alto$/i)).toHaveValue("25");
+    await expect(
+      refRow.getByRole("button", { name: /rangos/i }),
+    ).toHaveText("Rangos (1)");
+
+    // Delete the range inline; the editor returns to its empty state.
+    await rangeForms.first().getByRole("button", { name: /^eliminar$/i }).click();
+    await expect(page.getByTestId("range-notice")).toHaveText(
+      "Rango eliminado correctamente.",
+    );
+    await expect(rangeForms).toHaveCount(0);
+    await expect(
+      editor.getByText("Este analito aún no tiene rangos de referencia."),
+    ).toBeVisible();
+    await expect(
+      refRow.getByRole("button", { name: /rangos/i }),
+    ).toHaveText("Rangos (0)");
+
+    // Verify the complete audited history via the owner client: created (in 20),
+    // updated (20 -> 25), deleted (out 25), no audit for the failed overlap.
+    await withOwnerClient(async (client) => {
+      const { rows: analyteRows } = await client.query<{ id: string }>(
+        `SELECT id FROM "analyte" WHERE "tenantId" = $1 AND code = $2`,
+        [tenant.tenantId, refCode],
+      );
+      expect(analyteRows).toHaveLength(1);
+      const analyteId = analyteRows[0].id;
+
+      const { rows: rangeRows } = await client.query(
+        `SELECT COUNT(*)::int AS count FROM "analyte_ref" WHERE "analyteId" = $1`,
+        [analyteId],
+      );
+      expect(rangeRows[0].count).toBe(0);
+
+      const { rows: audits } = await client.query<{
+        entity: string;
+        entityId: string;
+        action: string;
+        before: Record<string, unknown> | null;
+        after: Record<string, unknown> | null;
+        actorUserId: string;
+        createdAt: Date | string;
+      }>(
+        `SELECT entity, "entityId", action, before, after, "actorUserId", "createdAt"
+           FROM "audit_log"
+          WHERE entity = 'Analyte' AND "entityId" = $1
+            AND action IN ('ANALYTE_RANGE_CREATED', 'ANALYTE_RANGE_UPDATED', 'ANALYTE_RANGE_DELETED')`,
+        [analyteId],
+      );
+      expect(audits).toHaveLength(3);
+
+      const created = audits.find((a) => a.action === "ANALYTE_RANGE_CREATED");
+      const updated = audits.find((a) => a.action === "ANALYTE_RANGE_UPDATED");
+      const deleted = audits.find((a) => a.action === "ANALYTE_RANGE_DELETED");
+      expect(created).toBeDefined();
+      expect(updated).toBeDefined();
+      expect(deleted).toBeDefined();
+
+      for (const audit of audits) {
+        expect(audit.entity).toBe("Analyte");
+        expect(audit.entityId).toBe(analyteId);
+        expect(audit.actorUserId).toBe(admin.userId);
+        expect(audit.createdAt).toBeTruthy();
+        expect(Number.isNaN(new Date(audit.createdAt).getTime())).toBe(false);
+      }
+
+      expect(created!.before).toBeNull();
+      expect(created!.after).toMatchObject({
+        analyteId,
+        ageMin: 0,
+        ageMax: 30,
+        ageUnit: "DAYS",
+        sex: null,
+        vrLow: "10",
+        vrHigh: "20",
+      });
+      expect(updated!.before).toMatchObject({
+        id: created!.after!.id,
+        ageMin: 0,
+        ageMax: 30,
+        ageUnit: "DAYS",
+        sex: null,
+        vrLow: "10",
+        vrHigh: "20",
+      });
+      expect(updated!.after).toMatchObject({
+        id: created!.after!.id,
+        ageMin: 0,
+        ageMax: 30,
+        ageUnit: "DAYS",
+        sex: null,
+        vrLow: "10",
+        vrHigh: "25",
+      });
+      expect(deleted!.before).toMatchObject({
+        id: created!.after!.id,
+        ageMin: 0,
+        ageMax: 30,
+        ageUnit: "DAYS",
+        sex: null,
+        vrLow: "10",
+        vrHigh: "25",
+      });
+      expect(deleted!.after).toBeNull();
+    });
   });
 
   test("a non-admin gets 404 on the analytes route", async ({ page }) => {

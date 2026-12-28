@@ -54,6 +54,19 @@ export async function updateAnalyte(
               });
             }
 
+            if (existing.type === "REFERENCED" && data.type !== "REFERENCED") {
+              const rangeCount = await tx.analyteRef.count({
+                where: { analyteId: data.id },
+              });
+              if (rangeCount > 0) {
+                throw new AppError(
+                  "ANALYTE_HAS_RANGES",
+                  "No puedes cambiar el tipo de un analito que tiene rangos de referencia.",
+                  { status: 409 },
+                );
+              }
+            }
+
             if (data.type === "CALCULATION") {
               await assertValidCalculatedFormula({
                 formula: data.formula,

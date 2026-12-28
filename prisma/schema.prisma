@@ -270,8 +270,8 @@ model StudyContainer {
 // ---- Analyte catalog (Story 2.3, slice 1/2) ----
 // The lab's analyte definition consumed by results-capture (Epic 7, FR-6/
 // FR-28). Tenant-owned (AD-2/AD-3): bare tenantId, RLS + FORCE via the
-// analyte_schema migration. Reference ranges (age/sex) are owned by Story 2.4
-// (FR-7/FR-10) and are deliberately NOT modelled here.
+// analyte_schema migration. Reference ranges (age/sex) live in `AnalyteRef`
+// below (Story 2.4, FR-7/FR-10); `Analyte` itself carries no vrLow/vrHigh.
 enum AnalyteType {
   NUMERIC
   TEXT
@@ -279,6 +279,20 @@ enum AnalyteType {
   IMAGE
   DOCUMENT
   REFERENCED
+}
+
+// Reference range age units (Story 2.4, FR-7). Normalized to days in app code
+// with fixed constants (DAYS=1, WEEKS=7, YEARS=365) — see analyte-range-utils.
+enum AgeUnit {
+  DAYS
+  WEEKS
+  YEARS
+}
+
+// Reference range sex scope (Story 2.4, FR-7). NULL on AnalyteRef = both.
+enum Sex {
+  M
+  F
 }
 
 model Analyte {
@@ -296,12 +310,42 @@ model Analyte {
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
 
+  ranges AnalyteRef[] // relation-only back-reference (Story 2.4, no column)
+
   @@unique([tenantId, code]) // AD-8 per-tenant uniqueness
-  @@unique([id, tenantId]) // ADR-3 composite FK target (index only, Story 2.4)
+  @@unique([id, tenantId]) // ADR-3 composite FK target (used by AnalyteRef)
   @@index([tenantId])
   // RLS + FORCE ROW LEVEL SECURITY (AD-2/AD-3): tenant_isolation policy on
   // current_setting('app.tenant_id'). See analyte_schema migration.
   @@map("analyte")
+}
+
+// Reference range for a REFERENCED analyte, segmented by age (days/weeks/
+// years) and sex (Story 2.4, FR-7/FR-10). Tenant-owned (AD-2/AD-3): bare
+// tenantId, RLS + FORCE via the analyte_ref migration. Composite FK
+// (analyteId, tenantId) -> Analyte(id, tenantId) because PostgreSQL RI
+// bypasses RLS (ADR-3); onDelete Restrict keeps history (ADR-6). `sex` NULL
+// means both sexes. No altitude column — FR-78 is Phase 2. No seed data: each
+// lab configures its own ranges. CHECK constraints (ageMin >= 0,
+// ageMax >= ageMin, vrLow <= vrHigh) are hand-appended in the migration.
+model AnalyteRef {
+  id        String    @id @default(cuid(2))
+  tenantId  String
+  analyteId String
+  ageMin    Int
+  ageMax    Int
+  ageUnit   AgeUnit
+  sex       Sex? // NULL = both sexes
+  vrLow     Decimal   @db.Decimal(14, 6)
+  vrHigh    Decimal   @db.Decimal(14, 6)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  analyte Analyte @relation(fields: [analyteId, tenantId], references: [id, tenantId], onDelete: Restrict, map: "analyte_ref_analyte_fkey")
+
+  @@index([tenantId])
+  @@index([analyteId])
+  @@map("analyte_ref")
 }
 
 model Session {
