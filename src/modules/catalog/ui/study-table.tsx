@@ -30,7 +30,7 @@ import { StudyEditDialog } from "./study-edit-dialog";
 import type { StudyFormOptions, StudyRow } from "./study-form";
 
 const TH_CLASS =
-  "px-4 py-3 text-xs font-medium tracking-wide text-muted-foreground uppercase";
+  "px-4 py-3 text-[11px] font-bold tracking-[0.06em] text-brand-muted uppercase";
 
 export function StudyTable({
   rows,
@@ -70,13 +70,14 @@ export function StudyTable({
       </CardHeader>
       <CardContent className="px-0">
         {rows.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-1.5 px-6 py-14 text-center">
-            <TestTubes
-              aria-hidden="true"
-              className="size-8 text-muted-foreground/50"
-            />
-            <p className="text-sm font-medium">No hay estudios todavía</p>
-            <p className="text-sm text-muted-foreground">
+          <div className="flex flex-col items-center justify-center gap-2 px-6 py-14 text-center">
+            <span className="inline-flex size-12 items-center justify-center rounded-full bg-brand-accent-lt text-brand-accent-text ring-1 ring-brand-accent/20 ring-inset">
+              <TestTubes aria-hidden="true" className="size-5" />
+            </span>
+            <p className="font-heading text-base font-bold tracking-tight text-brand-navy">
+              No hay estudios todavía
+            </p>
+            <p className="max-w-sm text-sm leading-relaxed text-brand-muted">
               Crea el primer estudio con el botón &quot;Crear estudio&quot;.
             </p>
           </div>
@@ -84,7 +85,7 @@ export function StudyTable({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-border bg-muted/50">
+                <tr className="border-b border-brand-border bg-brand-surface-sunken">
                   <th className={TH_CLASS}>Código</th>
                   <th className={TH_CLASS}>Nombre</th>
                   <th className={TH_CLASS}>Área</th>
@@ -103,37 +104,41 @@ export function StudyTable({
                 {rows.map((row) => (
                   <tr
                     key={row.id}
-                    className="border-b border-border transition-colors last:border-b-0 hover:bg-muted/50"
+                    className="border-b border-brand-border transition-colors last:border-b-0 hover:bg-brand-surface-sunken/70"
                   >
                     <td className="px-4 py-3.5">
-                      <div className="font-medium">{row.code}</div>
+                      <div className="font-semibold text-brand-navy">
+                        {row.code}
+                      </div>
                     </td>
                     <td className="px-4 py-3.5">
-                      <div className="font-medium">{row.name}</div>
+                      <div className="font-semibold text-brand-navy">
+                        {row.name}
+                      </div>
                     </td>
-                    <td className="px-4 py-3.5 text-muted-foreground">
+                    <td className="px-4 py-3.5 text-brand-muted">
                       {row.area}
                     </td>
-                    <td className="px-4 py-3.5 text-muted-foreground">
+                    <td className="px-4 py-3.5 text-brand-muted">
                       {row.sampleType.name}
                     </td>
-                    <td className="px-4 py-3.5 text-muted-foreground">
+                    <td className="px-4 py-3.5 text-brand-muted">
                       {row.method.name}
                     </td>
-                    <td className="px-4 py-3.5 text-muted-foreground">
+                    <td className="px-4 py-3.5 text-brand-muted">
                       {row.technique.name}
                     </td>
-                    <td className="px-4 py-3.5 text-muted-foreground">
+                    <td className="px-4 py-3.5 text-brand-muted">
                       {row.equipment?.name ?? "—"}
                     </td>
-                    <td className="px-4 py-3.5 text-muted-foreground">
+                    <td className="px-4 py-3.5 text-brand-muted">
                       {row.containers.map((container) => container.name).join(", ") ||
                         "—"}
                     </td>
-                    <td className="px-4 py-3.5 text-muted-foreground">
+                    <td className="px-4 py-3.5 text-brand-muted">
                       {row.price}
                     </td>
-                    <td className="px-4 py-3.5 text-muted-foreground">
+                    <td className="px-4 py-3.5 text-brand-muted">
                       {row.tax ? "Sí" : "No"}
                     </td>
                     <td className="px-4 py-3.5">

@@ -27,6 +27,7 @@ import { ROLE_LABELS } from "@/modules/auth/role-labels";
 import { resolveActor } from "@/modules/auth/server/resolve-actor";
 import { navItemMeta } from "@/components/shell/nav-meta";
 import { visibleNavItems } from "@/components/shell/nav-items";
+import { PageContainer } from "@/components/ui/page-container";
 import { PageHeader } from "@/components/ui/page-header";
 
 export default async function HomePage() {
@@ -35,7 +36,7 @@ export default async function HomePage() {
   const roleLabel = ROLE_LABELS[actor.role];
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+    <PageContainer>
       <PageHeader
         eyebrow="Inicio"
         title="Bienvenido a Quimia IO"
@@ -174,6 +175,6 @@ export default async function HomePage() {
         ¿Necesitas acceso a otra sección? Contacta al administrador de tu
         laboratorio.
       </p>
-    </div>
+    </PageContainer>
   );
 }

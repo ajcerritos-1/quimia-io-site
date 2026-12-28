@@ -4,13 +4,11 @@
  * transition after sign-in feels immediate instead of blank. Purely visual:
  * no data fetching, no business logic, and `sr-only` text announces loading.
  */
+import { PageContainer } from "@/components/ui/page-container";
+
 export default function InicioLoading() {
   return (
-    <div
-      aria-busy="true"
-      aria-live="polite"
-      className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10"
-    >
+    <PageContainer aria-busy="true" aria-live="polite">
       <span className="sr-only">Cargando inicio…</span>
 
       <div className="space-y-3">
@@ -47,6 +45,6 @@ export default function InicioLoading() {
           ))}
         </div>
       </div>
-    </div>
+    </PageContainer>
   );
 }

@@ -145,6 +145,14 @@ openspec/                 Specs canónicas y cambios SDD (proposal, design, task
 - `main`: línea base estable (último commit 2026-08-31, cierre de Epic 1).
 - `dev`: rama de desarrollo activa; contiene Epic 2 en curso (catálogos de configuración).
 - Deploy de preview para `dev` en Vercel: **https://liticc.dev.quimiaio.com** (landing pública en `/`, workspace en `/inicio`, admin en `/usuarios` y `/configuracion`).
+- **Migraciones en el deploy:** Vercel no corre migraciones. Cada vez que un cambio agregue una migración en `prisma/migrations/`, hay que aplicarla a la rama persistente de Neon **`dev`** (la que usa el preview) antes de probarlo, usando la cadena directa del rol owner en `DIRECT_DATABASE_URL`:
+
+  ```bash
+  npx prisma migrate status   # ver pendientes
+  npx prisma migrate deploy   # aplicar
+  ```
+
+  Si se olvida, las pantallas que consultan las tablas nuevas fallan con el error genérico de servidor de Next.js (p. ej. `/configuracion` tras la migración `study`). No aplica a `production` ni a `vercel-dev` salvo que ese entorno lo requiera.
 
 ## Estado del proyecto
 

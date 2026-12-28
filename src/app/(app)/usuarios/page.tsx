@@ -23,6 +23,7 @@ import { UNRESOLVED_TENANT } from "@/middleware";
 import { scoped } from "@/shared/db";
 import { AppError } from "@/shared/http/errors";
 import { requireAdmin } from "@/modules/auth/server/require-admin";
+import { PageContainer } from "@/components/ui/page-container";
 import { PageHeader } from "@/components/ui/page-header";
 import { CreateUserDialog } from "@/modules/auth/ui/create-user-dialog";
 import { UsersTable, type UserRow } from "@/modules/auth/ui/users-table";
@@ -72,14 +73,15 @@ export default async function UsuariosPage() {
   const { users, viewerUserId } = await loadUsers();
 
   return (
-    <div className="flex flex-1 flex-col gap-8 p-8">
+    <PageContainer>
       <PageHeader
+        eyebrow="Administración"
         title="Usuarios"
         description="Administra los usuarios y sus roles de acceso."
         actions={<CreateUserDialog />}
       />
 
       <UsersTable users={users} viewerUserId={viewerUserId} />
-    </div>
+    </PageContainer>
   );
 }

@@ -26,6 +26,7 @@ import {
   listStudyRows,
   type SerializedStudyRow,
 } from "@/modules/catalog/server/study-queries";
+import { PageContainer } from "@/components/ui/page-container";
 import { PageHeader } from "@/components/ui/page-header";
 import { StudyCreateDialog } from "@/modules/catalog/ui/study-create-dialog";
 import { StudyTable } from "@/modules/catalog/ui/study-table";
@@ -82,14 +83,15 @@ export default async function EstudiosPage() {
   const { rows, options } = await loadEstudios();
 
   return (
-    <div className="flex flex-1 flex-col gap-8 p-8">
+    <PageContainer>
       <PageHeader
+        eyebrow="Configuración"
         title="Estudios"
         description="Administra los estudios que ofrece el laboratorio."
         actions={<StudyCreateDialog options={options} />}
       />
 
       <StudyTable rows={rows} options={options} />
-    </div>
+    </PageContainer>
   );
 }

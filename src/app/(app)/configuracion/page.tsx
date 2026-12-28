@@ -15,12 +15,26 @@
  * page via `catalogHref(slug)` or `studyHref()`. Verify against the spec
  * "Hub Page Lists All Five Catalog Kinds With Active Counts" and
  * "Hub Shows The Active Study Count" scenarios.
+ *
+ * UI pass (2026-12-27): shared `PageContainer`, icon + arrow affordances and
+ * soft hover lift on the cards, matching the Inicio quick-access pattern. Server
+ * logic and every user-facing string/route are unchanged.
  */
 import "server-only";
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
+import type { LucideIcon } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpenCheck,
+  Droplets,
+  FlaskConical,
+  Microscope,
+  TestTubes,
+  Wrench,
+} from "lucide-react";
 import { UNRESOLVED_TENANT } from "@/middleware";
 import { AppError } from "@/shared/http/errors";
 import { requireCatalogAdmin } from "@/modules/catalog/server/require-catalog-admin";
@@ -32,13 +46,9 @@ import {
   type CatalogSlug,
 } from "@/modules/catalog/registry";
 import { STUDY, studyHref } from "@/modules/catalog/study-registry";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageContainer } from "@/components/ui/page-container";
 import { PageHeader } from "@/components/ui/page-header";
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 
 interface HubData {
   stats: Record<CatalogSlug, number>;
@@ -51,6 +61,15 @@ interface HubCard {
   href: string;
   count: number;
 }
+
+const CARD_ICONS: Record<string, LucideIcon> = {
+  metodos: FlaskConical,
+  tecnicas: Microscope,
+  equipos: Wrench,
+  recipientes: TestTubes,
+  "tipos-de-muestra": Droplets,
+  [STUDY.slug]: BookOpenCheck,
+};
 
 async function loadHub(): Promise<HubData> {
   const requestHeaders = await headers();
@@ -98,14 +117,16 @@ export default async function ConfiguracionPage() {
   ];
 
   return (
-    <div className="flex flex-1 flex-col gap-8 p-8">
+    <PageContainer>
       <PageHeader
+        eyebrow="Administración"
         title="Configuración"
         description="Administra los catálogos que usa el laboratorio."
       />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {cards.map((card) => {
+        {cards.map((card, index) => {
+          const Icon = CARD_ICONS[card.key] ?? BookOpenCheck;
           const countLabel =
             card.count === 0
               ? "0 elementos"
@@ -114,18 +135,36 @@ export default async function ConfiguracionPage() {
             <Link
               key={card.key}
               href={card.href}
-              className="rounded-lg outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+              style={{ animationDelay: `${index * 50}ms` }}
+              className="group animate-fade-up rounded-lg outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:animate-none"
             >
-              <Card className="h-full transition-colors hover:bg-muted/50">
-                <CardHeader>
-                  <CardTitle>{card.label}</CardTitle>
-                  <CardDescription>{countLabel}</CardDescription>
+              <Card className="h-full gap-0 py-5 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-brand-accent/50 group-hover:shadow-card motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
+                <CardHeader className="flex flex-row items-start justify-between gap-4">
+                  <div className="min-w-0 space-y-1.5">
+                    <CardTitle>{card.label}</CardTitle>
+                    <p className="text-sm text-brand-muted">{countLabel}</p>
+                  </div>
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-accent-lt text-brand-accent-text ring-1 ring-brand-accent/20 ring-inset transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                  >
+                    <Icon className="size-[18px]" />
+                  </span>
                 </CardHeader>
+                <div className="mt-4 px-6">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-accent-text">
+                    Administrar
+                    <ArrowRight
+                      aria-hidden="true"
+                      className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
+                    />
+                  </span>
+                </div>
               </Card>
             </Link>
           );
         })}
       </div>
-    </div>
+    </PageContainer>
   );
 }

@@ -24,6 +24,7 @@ import {
   CATALOGS,
   type CatalogKindDef,
 } from "@/modules/catalog/registry";
+import { PageContainer } from "@/components/ui/page-container";
 import { PageHeader } from "@/components/ui/page-header";
 import { CatalogCreateDialog } from "@/modules/catalog/ui/catalog-create-dialog";
 import { CatalogTable } from "@/modules/catalog/ui/catalog-table";
@@ -72,14 +73,15 @@ export default async function ConfiguracionCatalogPage({
   const rows = await loadRows(kind);
 
   return (
-    <div className="flex flex-1 flex-col gap-8 p-8">
+    <PageContainer>
       <PageHeader
+        eyebrow="Configuración"
         title={kind.label}
         description={`Administra el catálogo de ${kind.label}.`}
         actions={<CatalogCreateDialog kind={kind.slug} />}
       />
 
       <CatalogTable kind={kind.slug} rows={rows} />
-    </div>
+    </PageContainer>
   );
 }
