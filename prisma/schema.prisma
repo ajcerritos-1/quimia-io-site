@@ -267,6 +267,43 @@ model StudyContainer {
 // Better Auth core tables — RLS-EXEMPT by design (AD-2 threat-model addendum,
 // 2026-08-02). Do not add tenant_isolation policies to these three tables;
 // isolation happens one hop later, at the User/application-data layer.
+// ---- Analyte catalog (Story 2.3, slice 1/2) ----
+// The lab's analyte definition consumed by results-capture (Epic 7, FR-6/
+// FR-28). Tenant-owned (AD-2/AD-3): bare tenantId, RLS + FORCE via the
+// analyte_schema migration. Reference ranges (age/sex) are owned by Story 2.4
+// (FR-7/FR-10) and are deliberately NOT modelled here.
+enum AnalyteType {
+  NUMERIC
+  TEXT
+  CALCULATION
+  IMAGE
+  DOCUMENT
+  REFERENCED
+}
+
+model Analyte {
+  id           String      @id @default(cuid(2))
+  tenantId     String
+  code         String // formula reference identifier; unique per tenant (AD-8)
+  name         String // NOT unique
+  description  String?
+  type         AnalyteType
+  unit         String?
+  decimals     Int         @default(2)
+  defaultValue String?
+  formula      String? // required for CALCULATION at the app layer (slice 2/2)
+  isActive     Boolean     @default(true)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@unique([tenantId, code]) // AD-8 per-tenant uniqueness
+  @@unique([id, tenantId]) // ADR-3 composite FK target (index only, Story 2.4)
+  @@index([tenantId])
+  // RLS + FORCE ROW LEVEL SECURITY (AD-2/AD-3): tenant_isolation policy on
+  // current_setting('app.tenant_id'). See analyte_schema migration.
+  @@map("analyte")
+}
+
 model Session {
   id        String   @id
   token     String   @unique

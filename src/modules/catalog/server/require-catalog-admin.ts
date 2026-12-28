@@ -25,7 +25,11 @@ export type CatalogAttemptedAction =
   | "STUDY_CREATE"
   | "STUDY_UPDATE"
   | "STUDY_DEACTIVATE"
-  | "STUDY_REACTIVATE";
+  | "STUDY_REACTIVATE"
+  | "ANALYTE_CREATE"
+  | "ANALYTE_UPDATE"
+  | "ANALYTE_DEACTIVATE"
+  | "ANALYTE_REACTIVATE";
 
 export interface RequireCatalogAdminOptions {
   /** Which catalog entity the denied attempt concerned, e.g. "Method". */

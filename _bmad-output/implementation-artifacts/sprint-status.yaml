@@ -1,5 +1,5 @@
 # generated: 2026-08-02
-# last_updated: 2026-12-24
+# last_updated: 2026-12-27
 # project: quimiaio
 # project_key: NOKEY
 # tracking_system: file-system
@@ -39,7 +39,7 @@
 #   Story statuses below are synced from those archives.
 
 generated: 2026-08-02
-last_updated: 2026-12-24
+last_updated: 2026-12-27
 project: quimiaio
 project_key: NOKEY
 tracking_system: file-system
@@ -61,7 +61,10 @@ development_status:
   # 2.2: OpenSpec changes `study-schema` (slice 1/2) + `configuracion-study-crud`
   #      (slice 2/2), both archived 2026-12-22, verification PASS.
   2-2-study-catalog: done
-  2-3-analyte-catalog-including-calculated-formulas: backlog
+  # 2.3: OpenSpec changes `analyte-schema` (slice 1/2) + `configuracion-analyte-crud`
+  #      (slice 2/2), both archived 2026-12-27. Local gates PASS; integration/e2e
+  #      suites authored, execution pending Neon API/auth credentials.
+  2-3-analyte-catalog-including-calculated-formulas: done
   2-4-reference-ranges-by-age-sex-with-inline-edit-audit: backlog
   2-5-packages-profiles: backlog
   2-6-results-pdf-header-customization: backlog

@@ -69,11 +69,12 @@ catalog kind, each showing its Spanish label and the count of active items. The
 labels MUST be "Métodos", "Técnicas", "Equipos", "Recipientes", and "Tipos de
 Muestra". Each card MUST link to the corresponding per-catalog CRUD page. When a
 catalog has zero active items, the card MUST show "0 elementos". The hub MUST
-additionally render the "Estudios" card defined by `study-administration`; the
-five-card contract applies to catalog kinds and MUST NOT be read as prohibiting
-that sixth card.
-(Previously: the hub rendered exactly five cards with no provision for an
-Estudios card.)
+additionally render the "Estudios" card defined by `study-administration` and
+the "Analitos" card defined by `analyte-administration`; the five-card contract
+applies to catalog kinds and MUST NOT be read as prohibiting those additional
+cards.
+(Previously: the hub additionally rendered only the "Estudios" card beside the
+five catalog cards.)
 
 #### Scenario: Hub renders five catalog-kind cards
 
@@ -99,11 +100,11 @@ Estudios card.)
 - WHEN the hub page is rendered
 - THEN the "Equipos" card shows "0 elementos"
 
-#### Scenario: Estudios card coexists with the five catalog cards
+#### Scenario: Estudios and Analitos cards coexist with the five catalog cards
 
 - GIVEN an admin on `/configuracion`
 - WHEN the page is rendered
-- THEN the five catalog cards and the "Estudios" card are all present
+- THEN the five catalog cards, the "Estudios" card, and the "Analitos" card are all present
 
 ### Requirement: Canonical Catalog Slug Contract
 

@@ -46,14 +46,14 @@ src/
   app/                    Rutas Next.js (App Router)
     page.tsx              Landing pública en `/`
     sign-in/              Inicio de sesión
-    (app)/                Shell autenticado: `/inicio`, `/usuarios`, `/configuracion`, `/configuracion/[catalog]`, `/configuracion/estudios`
+    (app)/                Shell autenticado: `/inicio`, `/usuarios`, `/configuracion`, `/configuracion/[catalog]`, `/configuracion/estudios`, `/configuracion/analitos`
     api/auth/[...all]/    Handler de Better Auth
   components/
     shell/                Sidebar, topbar, drawer móvil, registro de navegación (`nav-items.ts`)
     ui/                   Primitivas shadcn/Base UI (button, field, input, table, dialog, etc.)
   modules/
     auth/                 Sesión, roles, RBAC, política de contraseñas, blockout por intentos
-    catalog/              Catálogos de configuración y estudios (schema, queries, actions, UI)
+    catalog/              Catálogos de configuración, estudios y analitos (schema, queries, actions, fórmula, UI)
   shared/
     config/               Carga y validación tipada de variables de entorno (Zod)
     context/              Contexto de request (tenant, rol, requestId) con AsyncLocalStorage
