@@ -54,7 +54,7 @@ development_status:
   1-5-base-app-shell-responsive-layout: done
   epic-1-retrospective: optional
 
-  epic-2: in-progress
+  epic-2: done
   # 2.1: OpenSpec changes `catalog-schema-supporting` (archived 2026-10-16)
   #      + `configuracion-catalog-crud` (archived 2026-10-12).
   2-1-supporting-catalogs-methods-techniques-equipment-containers-sample-types: done
@@ -84,7 +84,14 @@ development_status:
   #      e2e 42/42 PASS (8.5m); migration 20261229100000_package applied on
   #      dev; 8th hub card "Paquetes".
   2-5-packages-profiles: done
-  2-6-results-pdf-header-customization: backlog
+  # 2.6: OpenSpec changes `pdf-header-schema` (slice 1/2) +
+  #      `configuracion-pdf-header` (slice 2/2), both archived 2026-12-29.
+  #      Verification PASS: unit 25 files / 232 tests; integration pdf-header
+  #      schema 2 files / 17 tests + pdf-header-crud 9 tests + Story 2.5
+  #      regression on disposable Neon dev DB/role; full Playwright e2e 47/47
+  #      PASS; migration 20261229150000_pdf_header applied on dev; 9th hub
+  #      card "Plantilla PDF"; Epic 2 complete.
+  2-6-results-pdf-header-customization: done
   epic-2-retrospective: optional
 
   epic-3: backlog

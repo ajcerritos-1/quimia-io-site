@@ -70,11 +70,12 @@ labels MUST be "Métodos", "Técnicas", "Equipos", "Recipientes", and "Tipos de
 Muestra". Each card MUST link to the corresponding per-catalog CRUD page. When a
 catalog has zero active items, the card MUST show "0 elementos". The hub MUST
 additionally render the "Estudios" card defined by `study-administration`, the
-"Analitos" card defined by `analyte-administration`, and the "Paquetes" card
-defined by `package-administration`; the five-card contract applies to catalog
-kinds and MUST NOT be read as prohibiting those additional cards.
-(Previously: the hub additionally rendered the "Estudios" card and the
-"Analitos" card beside the five catalog cards.)
+"Analitos" card defined by `analyte-administration`, the "Paquetes" card
+defined by `package-administration`, and the "Plantilla PDF" card defined by
+`pdf-header-administration`; the five-card contract applies to catalog kinds
+and MUST NOT be read as prohibiting those additional cards.
+(Previously: the hub additionally rendered the "Estudios" card, the "Analitos"
+card, and the "Paquetes" card beside the five catalog cards.)
 
 #### Scenario: Hub renders five catalog-kind cards
 
@@ -100,11 +101,11 @@ kinds and MUST NOT be read as prohibiting those additional cards.
 - WHEN the hub page is rendered
 - THEN the "Equipos" card shows "0 elementos"
 
-#### Scenario: Estudios, Analitos, and Paquetes cards coexist with the five catalog cards
+#### Scenario: Estudios, Analitos, Paquetes, and Plantilla PDF cards coexist with the five catalog cards
 
 - GIVEN an admin on `/configuracion`
 - WHEN the page is rendered
-- THEN the five catalog cards, the "Estudios" card, the "Analitos" card, and the "Paquetes" card are all present
+- THEN the five catalog cards, the "Estudios" card, the "Analitos" card, the "Paquetes" card, and the "Plantilla PDF" card are all present
 
 ### Requirement: Canonical Catalog Slug Contract
 
