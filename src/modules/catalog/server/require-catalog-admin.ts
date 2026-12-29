@@ -32,7 +32,11 @@ export type CatalogAttemptedAction =
   | "ANALYTE_REACTIVATE"
   | "ANALYTE_RANGE_CREATE"
   | "ANALYTE_RANGE_UPDATE"
-  | "ANALYTE_RANGE_DELETE";
+  | "ANALYTE_RANGE_DELETE"
+  | "PACKAGE_CREATE"
+  | "PACKAGE_UPDATE"
+  | "PACKAGE_DEACTIVATE"
+  | "PACKAGE_REACTIVATE";
 
 export interface RequireCatalogAdminOptions {
   /** Which catalog entity the denied attempt concerned, e.g. "Method". */

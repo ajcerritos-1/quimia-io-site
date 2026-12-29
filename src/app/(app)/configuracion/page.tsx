@@ -1,21 +1,22 @@
 /**
  * Configuración hub route — `/configuracion` (Story 2.1, change 2/6 — Phase 5;
- * extended by Story 2.2, change 2/2 — Unit 6, and Story 2.3, change 2/2).
- * The admin-only landing page for the five supporting catalogs plus the Study
- * and Analyte surfaces. Gated by `requireCatalogAdmin()` at the page level,
- * exactly like `/usuarios` uses `requireAdmin()`: an unauthenticated visitor
- * is redirected to sign in, a non-admin gets a 404 (do not reveal the route to
- * a caller who isn't allowed to use it).
+ * extended by Stories 2.2, 2.3, and 2.5). The admin-only landing page for the
+ * five supporting catalogs plus the Study, Analyte, and Package surfaces.
+ * Gated by `requireCatalogAdmin()` at the page level, exactly like `/usuarios`
+ * uses `requireAdmin()`: an unauthenticated visitor is redirected to sign in, a
+ * non-admin gets a 404 (do not reveal the route to a caller who isn't allowed
+ * to use it).
  *
  * The cards are driven by `CATALOGS` (the five catalog kinds) plus the separate
- * `STUDY` and `ANALYTE` registry entries: one card per registry entry, labeled
- * with its Spanish `label` and showing its active-row count. Catalog counts
- * come from `getCatalogStats()`; the Study count from `countActiveStudies()`
- * and the Analyte count from `countActiveAnalytes()`. A zero active count
- * renders the spec's literal "0 elementos"; each card links to its page via
- * `catalogHref(slug)`, `studyHref()`, or `analyteHref()`. Verify against the
- * specs "Hub Page Lists All Five Catalog Kinds With Active Counts",
- * "Hub Shows The Active Study Count", and the Analyte hub-card scenarios.
+ * `STUDY`, `ANALYTE`, and `PACKAGE` registry entries: one card per registry
+ * entry, labeled with its Spanish `label` and showing its active-row count.
+ * Catalog counts come from `getCatalogStats()`; the Study count from
+ * `countActiveStudies()`, the Analyte count from `countActiveAnalytes()`, and
+ * the Package count from `countActivePackages()`. A zero active count renders
+ * the spec's literal "0 elementos"; each card links to its page via
+ * `catalogHref(slug)`, `studyHref()`, `analyteHref()`, or `packageHref()`.
+ * Verify against the specs "Hub Page Lists All Five Catalog Kinds With Active
+ * Counts" and the Study/Analyte/Package hub-card scenarios.
  *
  * UI pass (2026-12-27): shared `PageContainer`, icon + arrow affordances and
  * soft hover lift on the cards, matching the Inicio quick-access pattern. Server
@@ -35,6 +36,7 @@ import {
   Droplets,
   FlaskConical,
   Microscope,
+  Package as PackageIcon,
   TestTubes,
   Wrench,
 } from "lucide-react";
@@ -44,6 +46,7 @@ import { requireCatalogAdmin } from "@/modules/catalog/server/require-catalog-ad
 import { getCatalogStats } from "@/modules/catalog/server/catalog-queries";
 import { countActiveStudies } from "@/modules/catalog/server/study-queries";
 import { countActiveAnalytes } from "@/modules/catalog/server/analyte-queries";
+import { countActivePackages } from "@/modules/catalog/server/package-queries";
 import {
   CATALOGS,
   catalogHref,
@@ -51,6 +54,7 @@ import {
 } from "@/modules/catalog/registry";
 import { STUDY, studyHref } from "@/modules/catalog/study-registry";
 import { ANALYTE, analyteHref } from "@/modules/catalog/analyte-registry";
+import { PACKAGE, packageHref } from "@/modules/catalog/package-registry";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageContainer } from "@/components/ui/page-container";
 import { PageHeader } from "@/components/ui/page-header";
@@ -60,6 +64,7 @@ interface HubData {
   stats: Record<CatalogSlug, number>;
   activeStudies: number;
   activeAnalytes: number;
+  activePackages: number;
 }
 
 interface HubCard {
@@ -77,6 +82,7 @@ const CARD_ICONS: Record<string, LucideIcon> = {
   "tipos-de-muestra": Droplets,
   [STUDY.slug]: BookOpenCheck,
   [ANALYTE.slug]: Atom,
+  [PACKAGE.slug]: PackageIcon,
 };
 
 /** Gate first, before the Suspense boundary, so non-admin access is a real
@@ -101,12 +107,14 @@ async function authorizeHub() {
 }
 
 async function loadHub(ctx: Awaited<ReturnType<typeof authorizeHub>>): Promise<HubData> {
-  const [stats, activeStudies, activeAnalytes] = await Promise.all([
-    getCatalogStats(ctx),
-    countActiveStudies(ctx),
-    countActiveAnalytes(ctx),
-  ]);
-  return { stats, activeStudies, activeAnalytes };
+  const [stats, activeStudies, activeAnalytes, activePackages] =
+    await Promise.all([
+      getCatalogStats(ctx),
+      countActiveStudies(ctx),
+      countActiveAnalytes(ctx),
+      countActivePackages(ctx),
+    ]);
+  return { stats, activeStudies, activeAnalytes, activePackages };
 }
 
 async function HubContent({
@@ -114,7 +122,8 @@ async function HubContent({
 }: {
   ctx: Awaited<ReturnType<typeof authorizeHub>>;
 }) {
-  const { stats, activeStudies, activeAnalytes } = await loadHub(ctx);
+  const { stats, activeStudies, activeAnalytes, activePackages } =
+    await loadHub(ctx);
   const slugs = Object.keys(CATALOGS) as CatalogSlug[];
 
   const cards: HubCard[] = [
@@ -135,6 +144,12 @@ async function HubContent({
       label: ANALYTE.label,
       href: analyteHref(),
       count: activeAnalytes,
+    },
+    {
+      key: PACKAGE.slug,
+      label: PACKAGE.label,
+      href: packageHref(),
+      count: activePackages,
     },
   ];
 

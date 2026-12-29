@@ -240,9 +240,10 @@ model Study {
   equipment  Equipment? @relation(fields: [equipmentId, tenantId], references: [id, tenantId], onDelete: Restrict, map: "study_equipment_fkey")
 
   containers StudyContainer[]
+  packages   PackageStudy[] // relation-only back-reference (Story 2.5, no column)
 
   @@unique([tenantId, code]) // AD-8 per-tenant uniqueness (D7)
-  @@unique([id, tenantId]) // ADR-3 composite FK target for StudyContainer
+  @@unique([id, tenantId]) // ADR-3 composite FK target for StudyContainer / PackageStudy
   @@index([tenantId])
   @@map("study")
 }
@@ -262,6 +263,52 @@ model StudyContainer {
   @@unique([studyId, containerId]) // one link per distinct container per study
   @@index([tenantId])
   @@map("study_container")
+}
+
+// ---- Package / profile catalog (Story 2.5, slice 1/2) ----
+// A named bundle of existing Studies sold at its own package price, with its
+// own patient preconditions and processing days (FR-8). Tenant-owned (AD-2/
+// AD-3): bare tenantId, RLS + FORCE via the package_schema migration.
+// `code` is unique per tenant (AD-8); `name` is not unique. `price` is
+// Decimal(10,2) MXN (NFR-9), serialized as a fixed-2 string at the app
+// boundary. `isActive` = deactivate-not-delete (ADR-6).
+model Package {
+  id                String   @id @default(cuid(2))
+  tenantId          String
+  code              String
+  name              String
+  patientConditions String?
+  processDays       Int      @default(1)
+  price             Decimal  @db.Decimal(10, 2)
+  isActive          Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  studies PackageStudy[]
+
+  @@unique([tenantId, code]) // AD-8 per-tenant uniqueness
+  @@unique([id, tenantId]) // ADR-3 composite FK target for PackageStudy
+  @@index([tenantId])
+  @@map("package")
+}
+
+// Explicit Package <-> Study many-to-many (AD-21 pattern, Story 2.5). Prisma's
+// implicit join table has no tenantId and cannot carry RLS, so the join is a
+// real model with its own tenantId, RLS, and composite tenant-scoped FKs
+// (ADR-3). onDelete Restrict keeps history and blocks hard deletes (ADR-6).
+// No timestamps: the join has no identity beyond (packageId, studyId).
+model PackageStudy {
+  id        String @id @default(cuid(2))
+  tenantId  String
+  packageId String
+  studyId   String
+
+  package Package @relation(fields: [packageId, tenantId], references: [id, tenantId], onDelete: Restrict, map: "package_study_package_fkey")
+  study   Study   @relation(fields: [studyId, tenantId], references: [id, tenantId], onDelete: Restrict, map: "package_study_study_fkey")
+
+  @@unique([packageId, studyId]) // one link per distinct study per package
+  @@index([tenantId])
+  @@map("package_study")
 }
 
 // Better Auth core tables — RLS-EXEMPT by design (AD-2 threat-model addendum,
