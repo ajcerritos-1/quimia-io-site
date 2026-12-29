@@ -54,7 +54,7 @@ test.describe("Configuración catalog CRUD (Story 2.1)", () => {
     await page.goto(tenantUrl(tenant.slug, "/configuracion"));
 
     // Hub header + the five labeled catalog cards plus the Estudios, Analitos,
-    // and Paquetes cards (Stories 2.2, 2.3, and 2.5).
+    // Paquetes, and Plantilla PDF cards (Stories 2.2, 2.3, 2.5, and 2.6).
     await expect(
       page.getByRole("heading", { name: /configuración/i, level: 1 }),
     ).toBeVisible();
@@ -67,14 +67,15 @@ test.describe("Configuración catalog CRUD (Story 2.1)", () => {
       "Estudios",
       "Analitos",
       "Paquetes",
+      "Plantilla PDF",
     ]) {
       await expect(
         page.getByRole("heading", { name: label, level: 2 }),
       ).toBeVisible();
     }
 
-    // Fresh tenant: all eight cards are empty, so each shows "0 elementos".
-    await expect(page.getByText("0 elementos")).toHaveCount(8);
+    // Fresh tenant: all nine cards are empty, so each shows "0 elementos".
+    await expect(page.getByText("0 elementos")).toHaveCount(9);
 
     // The "Métodos" card links to its per-catalog page...
     await page.getByRole("link", { name: /métodos/i }).click();

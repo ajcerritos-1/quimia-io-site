@@ -311,6 +311,31 @@ model PackageStudy {
   @@map("package_study")
 }
 
+// ---- PDF header (Story 2.6, FR-11) ----
+// One results-PDF header configuration per tenant: lab identity, legal
+// captions, responsible-chemist signature fields, and the lab logo stored as
+// bytes (no object storage in Phase 1). Tenant-owned (AD-2/AD-3): bare
+// tenantId with a unique constraint (one header per tenant), RLS + FORCE via
+// the pdf_header migration. The logo is capped at 512 KB PNG/JPEG/WebP by the
+// save action (slice 2/2); audit snapshots never include the binary.
+model PdfHeader {
+  id                 String   @id @default(cuid(2))
+  tenantId           String   @unique
+  labName            String
+  address            String?
+  phone              String?
+  legalCaptions      String?
+  responsibleName    String?
+  responsibleLicense String?
+  logoData           Bytes?
+  logoMimeType       String?
+  logoFileName       String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@map("pdf_header")
+}
+
 // Better Auth core tables — RLS-EXEMPT by design (AD-2 threat-model addendum,
 // 2026-08-02). Do not add tenant_isolation policies to these three tables;
 // isolation happens one hop later, at the User/application-data layer.

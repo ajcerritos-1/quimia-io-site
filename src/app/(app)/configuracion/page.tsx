@@ -1,22 +1,23 @@
 /**
  * Configuración hub route — `/configuracion` (Story 2.1, change 2/6 — Phase 5;
- * extended by Stories 2.2, 2.3, and 2.5). The admin-only landing page for the
- * five supporting catalogs plus the Study, Analyte, and Package surfaces.
- * Gated by `requireCatalogAdmin()` at the page level, exactly like `/usuarios`
- * uses `requireAdmin()`: an unauthenticated visitor is redirected to sign in, a
- * non-admin gets a 404 (do not reveal the route to a caller who isn't allowed
- * to use it).
+ * extended by Stories 2.2, 2.3, 2.5, and 2.6). The admin-only landing page for
+ * the five supporting catalogs plus the Study, Analyte, Package, and PDF
+ * header surfaces. Gated by `requireCatalogAdmin()` at the page level, exactly
+ * like `/usuarios` uses `requireAdmin()`: an unauthenticated visitor is
+ * redirected to sign in, a non-admin gets a 404 (do not reveal the route to a
+ * caller who isn't allowed to use it).
  *
  * The cards are driven by `CATALOGS` (the five catalog kinds) plus the separate
- * `STUDY`, `ANALYTE`, and `PACKAGE` registry entries: one card per registry
- * entry, labeled with its Spanish `label` and showing its active-row count.
- * Catalog counts come from `getCatalogStats()`; the Study count from
- * `countActiveStudies()`, the Analyte count from `countActiveAnalytes()`, and
- * the Package count from `countActivePackages()`. A zero active count renders
- * the spec's literal "0 elementos"; each card links to its page via
- * `catalogHref(slug)`, `studyHref()`, `analyteHref()`, or `packageHref()`.
+ * `STUDY`, `ANALYTE`, `PACKAGE`, and `PDF_HEADER` registry entries: one card
+ * per registry entry, labeled with its Spanish `label` and showing its count.
+ * Catalog counts come from `getCatalogStats()`; Study/Analyte/Package counts
+ * from `countActiveStudies()`/`countActiveAnalytes()`/`countActivePackages()`;
+ * the PDF header card shows 0 or 1 via `countPdfHeaders()` (whether the tenant
+ * has configured its `PdfHeader`). A zero count renders the spec's literal "0
+ * elementos"; each card links to its page via `catalogHref(slug)`,
+ * `studyHref()`, `analyteHref()`, `packageHref()`, or `pdfHeaderHref()`.
  * Verify against the specs "Hub Page Lists All Five Catalog Kinds With Active
- * Counts" and the Study/Analyte/Package hub-card scenarios.
+ * Counts" and the Study/Analyte/Package/PDF-header hub-card scenarios.
  *
  * UI pass (2026-12-27): shared `PageContainer`, icon + arrow affordances and
  * soft hover lift on the cards, matching the Inicio quick-access pattern. Server
@@ -34,6 +35,7 @@ import {
   Atom,
   BookOpenCheck,
   Droplets,
+  FileText,
   FlaskConical,
   Microscope,
   Package as PackageIcon,
@@ -47,6 +49,7 @@ import { getCatalogStats } from "@/modules/catalog/server/catalog-queries";
 import { countActiveStudies } from "@/modules/catalog/server/study-queries";
 import { countActiveAnalytes } from "@/modules/catalog/server/analyte-queries";
 import { countActivePackages } from "@/modules/catalog/server/package-queries";
+import { countPdfHeaders } from "@/modules/pdf-header/server/pdf-header-queries";
 import {
   CATALOGS,
   catalogHref,
@@ -55,6 +58,7 @@ import {
 import { STUDY, studyHref } from "@/modules/catalog/study-registry";
 import { ANALYTE, analyteHref } from "@/modules/catalog/analyte-registry";
 import { PACKAGE, packageHref } from "@/modules/catalog/package-registry";
+import { PDF_HEADER, pdfHeaderHref } from "@/modules/pdf-header/pdf-header-registry";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageContainer } from "@/components/ui/page-container";
 import { PageHeader } from "@/components/ui/page-header";
@@ -65,6 +69,7 @@ interface HubData {
   activeStudies: number;
   activeAnalytes: number;
   activePackages: number;
+  pdfHeaders: number;
 }
 
 interface HubCard {
@@ -83,6 +88,7 @@ const CARD_ICONS: Record<string, LucideIcon> = {
   [STUDY.slug]: BookOpenCheck,
   [ANALYTE.slug]: Atom,
   [PACKAGE.slug]: PackageIcon,
+  [PDF_HEADER.slug]: FileText,
 };
 
 /** Gate first, before the Suspense boundary, so non-admin access is a real
@@ -107,14 +113,15 @@ async function authorizeHub() {
 }
 
 async function loadHub(ctx: Awaited<ReturnType<typeof authorizeHub>>): Promise<HubData> {
-  const [stats, activeStudies, activeAnalytes, activePackages] =
+  const [stats, activeStudies, activeAnalytes, activePackages, pdfHeaders] =
     await Promise.all([
       getCatalogStats(ctx),
       countActiveStudies(ctx),
       countActiveAnalytes(ctx),
       countActivePackages(ctx),
+      countPdfHeaders(ctx),
     ]);
-  return { stats, activeStudies, activeAnalytes, activePackages };
+  return { stats, activeStudies, activeAnalytes, activePackages, pdfHeaders };
 }
 
 async function HubContent({
@@ -122,7 +129,7 @@ async function HubContent({
 }: {
   ctx: Awaited<ReturnType<typeof authorizeHub>>;
 }) {
-  const { stats, activeStudies, activeAnalytes, activePackages } =
+  const { stats, activeStudies, activeAnalytes, activePackages, pdfHeaders } =
     await loadHub(ctx);
   const slugs = Object.keys(CATALOGS) as CatalogSlug[];
 
@@ -150,6 +157,12 @@ async function HubContent({
       label: PACKAGE.label,
       href: packageHref(),
       count: activePackages,
+    },
+    {
+      key: PDF_HEADER.slug,
+      label: PDF_HEADER.label,
+      href: pdfHeaderHref(),
+      count: pdfHeaders,
     },
   ];
 
