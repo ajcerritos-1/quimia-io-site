@@ -28,6 +28,8 @@ import {
 } from "lucide-react";
 import { APP_NAME } from "@/components/shell/brand";
 import { BrandLogo } from "@/components/shell/brand-logo";
+import { brandThemeStyle } from "@/components/shell/tenant-branding";
+import { getTenantBranding } from "@/components/shell/tenant-branding-server";
 import { env } from "@/shared/config/env";
 
 /**
@@ -64,9 +66,15 @@ const PILLARS: Pillar[] = [
   },
 ];
 
-export default function LandingPage() {
+export default async function LandingPage() {
+  const branding = await getTenantBranding();
+
   return (
-    <div className="relative flex min-h-dvh flex-1 flex-col overflow-hidden bg-background">
+    <div
+      className="relative flex min-h-dvh flex-1 flex-col overflow-hidden bg-background"
+      data-tenant-brand={branding.slug ?? "default"}
+      style={brandThemeStyle(branding)}
+    >
       {/* Backdrop: dot grid + two soft brand glows (decorative only). */}
       <div
         aria-hidden="true"
@@ -87,7 +95,7 @@ export default function LandingPage() {
       />
 
       <header className="relative mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-6 sm:px-6 lg:px-8">
-        <BrandLogo size="md" />
+        <BrandLogo size="md" branding={branding} />
         <span className="hidden items-center gap-2 rounded-full border border-brand-border bg-brand-surface/80 px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.06em] text-brand-muted uppercase backdrop-blur sm:inline-flex">
           <span
             aria-hidden="true"
@@ -100,11 +108,13 @@ export default function LandingPage() {
       <main className="relative mx-auto grid w-full max-w-6xl flex-1 items-center gap-12 px-4 pt-6 pb-16 sm:px-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-14 lg:px-8 lg:pt-10 lg:pb-24">
         <section className="flex animate-fade-up flex-col items-start gap-6">
           <p className="text-[11px] font-bold tracking-[0.09em] text-brand-accent-text uppercase">
-            Gestión multi-tenant para clínicas y laboratorios
+            {branding.isCustom
+              ? branding.fullName
+              : "Gestión multi-tenant para clínicas y laboratorios"}
           </p>
 
           <h1 className="max-w-xl font-heading text-3xl leading-[1.1] font-bold tracking-tight text-brand-navy sm:text-4xl lg:text-[2.6rem]">
-            <span className="sr-only">Quimia IO — </span>
+            <span className="sr-only">{branding.fullName} — </span>
             El sistema de laboratorio que sí funciona.
           </h1>
 
@@ -146,8 +156,24 @@ export default function LandingPage() {
           </ul>
         </section>
 
-        {/* Decorative workspace preview — desktop only, hidden from a11y tree. */}
-        <div aria-hidden="true" className="relative hidden lg:block">
+        {/* Brand showcase (tenant hosts) + decorative workspace preview — desktop only. */}
+        <div className="relative hidden lg:block">
+          {branding.isCustom && branding.logoLargeSrc ? (
+            <div className="mb-6 flex flex-col items-center gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={branding.logoLargeSrc}
+                alt={`Logotipo de ${branding.fullName}`}
+                data-testid="brand-hero-logo"
+                className="size-44 rounded-3xl object-cover shadow-lift ring-1 ring-brand-border"
+              />
+              <p className="font-heading text-sm font-bold tracking-tight text-brand-navy">
+                {branding.fullName}
+              </p>
+            </div>
+          ) : null}
+
+          <div aria-hidden="true" className="relative">
           <div className="absolute inset-6 -z-10 rounded-[2rem] bg-brand-accent/12 blur-2xl" />
 
           <div className="relative animate-fade-up rounded-2xl border border-brand-border bg-brand-surface p-3 shadow-lift">
@@ -229,13 +255,16 @@ export default function LandingPage() {
               </p>
             </div>
           </div>
+          </div>
         </div>
       </main>
 
       <footer className="relative border-t border-brand-border/70 bg-brand-surface/60 backdrop-blur">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-brand-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <p>
-            {APP_NAME} · Gestión multi-tenant para clínicas y laboratorios.
+            {branding.isCustom
+              ? `${branding.fullName} · Gestión para laboratorios clínicos.`
+              : `${APP_NAME} · Gestión multi-tenant para clínicas y laboratorios.`}
           </p>
           <p>Acceso exclusivo para personal autorizado.</p>
         </div>

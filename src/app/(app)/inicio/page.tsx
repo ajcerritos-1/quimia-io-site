@@ -27,11 +27,15 @@ import { ROLE_LABELS } from "@/modules/auth/role-labels";
 import { resolveActor } from "@/modules/auth/server/resolve-actor";
 import { navItemMeta } from "@/components/shell/nav-meta";
 import { visibleNavItems } from "@/components/shell/nav-items";
+import { getTenantBranding } from "@/components/shell/tenant-branding-server";
 import { PageContainer } from "@/components/ui/page-container";
 import { PageHeader } from "@/components/ui/page-header";
 
 export default async function HomePage() {
-  const actor = await resolveActor();
+  const [actor, branding] = await Promise.all([
+    resolveActor(),
+    getTenantBranding(),
+  ]);
   const items = visibleNavItems(actor.role);
   const roleLabel = ROLE_LABELS[actor.role];
 
@@ -39,7 +43,11 @@ export default async function HomePage() {
     <PageContainer>
       <PageHeader
         eyebrow="Inicio"
-        title="Bienvenido a Quimia IO"
+        title={
+          branding.isCustom
+            ? `Bienvenido a ${branding.fullName}`
+            : "Bienvenido a Quimia IO"
+        }
         description="Sesión iniciada correctamente. Consulta los accesos disponibles para tu rol y entra al módulo que necesites."
       />
 

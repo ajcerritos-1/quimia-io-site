@@ -10,6 +10,8 @@
 import type { LucideIcon } from "lucide-react";
 import { FileText, ShieldCheck, Users } from "lucide-react";
 import { BrandLogo } from "@/components/shell/brand-logo";
+import { brandThemeStyle } from "@/components/shell/tenant-branding";
+import { getTenantBranding } from "@/components/shell/tenant-branding-server";
 import { SignInForm } from "@/modules/auth/ui/sign-in-form";
 
 interface Highlight {
@@ -39,9 +41,15 @@ const HIGHLIGHTS: Highlight[] = [
   },
 ];
 
-export default function SignInPage() {
+export default async function SignInPage() {
+  const branding = await getTenantBranding();
+
   return (
-    <div className="relative flex min-h-dvh flex-1 bg-background">
+    <div
+      className="relative flex min-h-dvh flex-1 bg-background"
+      data-tenant-brand={branding.slug ?? "default"}
+      style={brandThemeStyle(branding)}
+    >
       {/* Brand panel — desktop/wide tablet only */}
       <aside className="relative hidden w-[44%] max-w-xl flex-col justify-between overflow-hidden border-r border-brand-border bg-brand-surface-sunken p-10 lg:flex xl:p-14">
         <div
@@ -63,12 +71,14 @@ export default function SignInPage() {
         />
 
         <div className="relative">
-          <BrandLogo size="md" />
+          <BrandLogo size={branding.isCustom ? "lg" : "md"} branding={branding} />
         </div>
 
         <div className="relative max-w-md animate-fade-up">
           <p className="text-[11px] font-bold tracking-[0.09em] text-brand-accent-text uppercase">
-            Plataforma para laboratorios clínicos
+            {branding.isCustom
+              ? branding.fullName
+              : "Plataforma para laboratorios clínicos"}
           </p>
           <h2 className="mt-3 font-heading text-3xl leading-tight font-bold tracking-tight text-brand-navy xl:text-4xl">
             El sistema de laboratorio que sí funciona.
@@ -101,7 +111,9 @@ export default function SignInPage() {
         </div>
 
         <p className="relative text-xs text-brand-muted/80">
-          Quimia IO · Gestión multi-tenant para clínicas y laboratorios.
+          {branding.isCustom
+            ? `${branding.fullName} · Plataforma para laboratorios clínicos.`
+            : "Quimia IO · Gestión multi-tenant para clínicas y laboratorios."}
         </p>
       </aside>
 
@@ -114,7 +126,10 @@ export default function SignInPage() {
 
         <div className="relative w-full max-w-md animate-fade-up">
           <div className="mb-7 flex justify-center lg:hidden">
-            <BrandLogo size="md" />
+            <BrandLogo
+              size={branding.isCustom ? "lg" : "md"}
+              branding={branding}
+            />
           </div>
 
           <div className="rounded-xl border border-brand-border bg-brand-surface p-6 shadow-card sm:p-8">

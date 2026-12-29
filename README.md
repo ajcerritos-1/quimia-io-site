@@ -167,5 +167,6 @@ Seguimiento en [`_bmad-output/implementation-artifacts/sprint-status.yaml`](_bma
   - 2.5 Paquetes/perfiles: terminada.
   - 2.6 Personalización del encabezado del PDF de resultados: terminada.
 - **Epics 3 a 11:** pendientes (pacientes, doctores, caja, órdenes, captura de resultados, agente de equipos, Kanban, entrega y portal, dashboard/reportes, auditoría).
+- **Branding por tenant:** el subdominio `liticc` usa la identidad LÍTICC (logos en `public/branding/liticc/` y preset en `src/components/shell/tenant-branding.ts`); el resto de los tenants conserva la marca Quimia IO.
 
 A partir del Epic 2 el trabajo se documenta como cambios OpenSpec en `openspec/changes/archive/` (propuesta, diseño, specs, tareas y reporte de verificación por cambio).

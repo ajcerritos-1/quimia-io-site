@@ -21,10 +21,13 @@ import { cn } from "@/lib/utils";
 import { BrandLogo } from "./brand-logo";
 import { navItemMeta } from "./nav-meta";
 import { visibleNavItems } from "./nav-items";
+import { DEFAULT_BRANDING, type TenantBranding } from "./tenant-branding";
 
 export interface SidebarProps {
   role: UserRole;
   className?: string;
+  /** Tenant identity preset for the sidebar brand lockup. */
+  branding?: TenantBranding;
   /** Optional callback fired after a nav `<Link>` is activated — lets a
    * container that shows the sidebar in a transient overlay (the phone
    * `NavDrawer`) close itself on navigation (code review P1). Ignored when
@@ -39,6 +42,7 @@ export interface SidebarProps {
 export function Sidebar({
   role,
   className,
+  branding = DEFAULT_BRANDING,
   onNavigate,
   showBrand = true,
 }: SidebarProps) {
@@ -56,7 +60,7 @@ export function Sidebar({
     >
       {showBrand ? (
         <div className="flex h-16 shrink-0 items-center border-b border-brand-border/70 px-5">
-          <BrandLogo size="md" />
+          <BrandLogo size="md" branding={branding} />
         </div>
       ) : null}
 

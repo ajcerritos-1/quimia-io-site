@@ -31,9 +31,12 @@ import { Menu, X } from "lucide-react";
 import type { UserRole } from "@/shared/db";
 import { BrandLogo } from "./brand-logo";
 import { Sidebar } from "./sidebar";
+import { DEFAULT_BRANDING, type TenantBranding } from "./tenant-branding";
 
 export interface NavDrawerProps {
   role: UserRole;
+  /** Tenant identity preset for the drawer brand lockup. */
+  branding?: TenantBranding;
 }
 
 // Shared focus-visible treatment (Task 9, AC 2) — same ring pattern as
@@ -46,7 +49,10 @@ const triggerClassName =
 const closeClassName =
   "inline-flex size-9 items-center justify-center rounded-full border border-transparent text-brand-muted outline-none transition-colors hover:bg-brand-surface-sunken hover:text-brand-navy focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
-export function NavDrawer({ role }: NavDrawerProps) {
+export function NavDrawer({
+  role,
+  branding = DEFAULT_BRANDING,
+}: NavDrawerProps) {
   const [open, setOpen] = useState(false);
 
   // Close the drawer when the viewport crosses up to the desktop/tablet
@@ -88,7 +94,7 @@ export function NavDrawer({ role }: NavDrawerProps) {
           className="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-brand-border bg-brand-surface shadow-lift outline-none"
         >
           <div className="flex h-16 shrink-0 items-center justify-between border-b border-brand-border/70 px-5">
-            <BrandLogo size="md" />
+            <BrandLogo size="md" branding={branding} />
             <Dialog.Close
               aria-label="Cerrar menú de navegación"
               className={closeClassName}
@@ -98,6 +104,7 @@ export function NavDrawer({ role }: NavDrawerProps) {
           </div>
           <Sidebar
             role={role}
+            branding={branding}
             onNavigate={() => setOpen(false)}
             showBrand={false}
             className="flex min-h-0 flex-1"

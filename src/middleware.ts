@@ -115,6 +115,9 @@ export async function middleware(
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-request-id", requestId);
   requestHeaders.set("x-tenant-id", tenantId);
+  // Resolved tenant slug for per-tenant presentation (branding presets).
+  // Always overwritten here so a client cannot spoof another tenant's slug.
+  requestHeaders.set("x-tenant-slug", tenant && slug ? slug : "");
   return NextResponse.next({ request: { headers: requestHeaders } });
 }
 

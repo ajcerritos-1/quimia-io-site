@@ -20,9 +20,12 @@ import { ROLE_LABELS } from "@/modules/auth/role-labels";
 import { BrandLogo } from "./brand-logo";
 import { NAV_ITEMS } from "./nav-items";
 import { NavDrawer } from "./nav-drawer";
+import { DEFAULT_BRANDING, type TenantBranding } from "./tenant-branding";
 
 export interface TopbarProps {
   role: UserRole;
+  /** Tenant identity preset for the phone brand lockup + drawer. */
+  branding?: TenantBranding;
 }
 
 function sectionLabel(pathname: string): string {
@@ -35,16 +38,16 @@ function sectionLabel(pathname: string): string {
   return match?.label ?? "Espacio de trabajo";
 }
 
-export function Topbar({ role }: TopbarProps) {
+export function Topbar({ role, branding = DEFAULT_BRANDING }: TopbarProps) {
   const pathname = usePathname();
 
   return (
     <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-brand-border/80 bg-brand-surface/85 px-4 backdrop-blur-md supports-[backdrop-filter]:bg-brand-surface/75 sm:px-6">
-      <NavDrawer role={role} />
+      <NavDrawer role={role} branding={branding} />
 
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <span className="md:hidden">
-          <BrandLogo size="sm" />
+          <BrandLogo size="sm" branding={branding} />
         </span>
         <span className="hidden truncate text-sm font-semibold tracking-tight text-brand-navy md:inline">
           {sectionLabel(pathname)}
