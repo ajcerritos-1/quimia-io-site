@@ -162,10 +162,10 @@ Seguimiento en [`_bmad-output/implementation-artifacts/sprint-status.yaml`](_bma
 - **Epic 2 — Catálogos de configuración:** en progreso.
   - 2.1 Catálogos de soporte (métodos, técnicas, equipos, recipientes, tipos de muestra): terminada.
   - 2.2 Catálogo de estudios: terminada.
-  - 2.3 Catálogo de analitos (incluye fórmulas de cálculo): siguiente.
-  - 2.4 Rangos de referencia por edad/sexo con edición inline y auditoría: pendiente.
-  - 2.5 Paquetes/perfiles: pendiente.
-  - 2.6 Personalización del encabezado del PDF de resultados: pendiente.
+  - 2.3 Catálogo de analitos (incluye fórmulas de cálculo): terminada.
+  - 2.4 Rangos de referencia por edad/sexo con edición inline y auditoría: terminada.
+  - 2.5 Paquetes/perfiles: terminada.
+  - 2.6 Personalización del encabezado del PDF de resultados: siguiente.
 - **Epics 3 a 11:** pendientes (pacientes, doctores, caja, órdenes, captura de resultados, agente de equipos, Kanban, entrega y portal, dashboard/reportes, auditoría).
 
 A partir del Epic 2 el trabajo se documenta como cambios OpenSpec en `openspec/changes/archive/` (propuesta, diseño, specs, tareas y reporte de verificación por cambio).

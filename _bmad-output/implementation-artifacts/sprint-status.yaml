@@ -1,5 +1,5 @@
 # generated: 2026-08-02
-# last_updated: 2026-12-28
+# last_updated: 2026-12-29
 # project: quimiaio
 # project_key: NOKEY
 # tracking_system: file-system
@@ -39,7 +39,7 @@
 #   Story statuses below are synced from those archives.
 
 generated: 2026-08-02
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 project: quimiaio
 project_key: NOKEY
 tracking_system: file-system
@@ -76,7 +76,14 @@ development_status:
   #      audited create/update/delete; migration 20261228090000_analyte_ref
   #      applied on dev.
   2-4-reference-ranges-by-age-sex-with-inline-edit-audit: done
-  2-5-packages-profiles: backlog
+  # 2.5: OpenSpec changes `package-schema` (slice 1/2) +
+  #      `configuracion-package-crud` (slice 2/2), both archived 2026-12-29.
+  #      Verification PASS: unit 21 files / 213 tests; integration package
+  #      schema 4 files / 27 tests + package-crud 16 tests + Story 2.2
+  #      regression 47 tests on disposable Neon dev DB/role; full Playwright
+  #      e2e 42/42 PASS (8.5m); migration 20261229100000_package applied on
+  #      dev; 8th hub card "Paquetes".
+  2-5-packages-profiles: done
   2-6-results-pdf-header-customization: backlog
   epic-2-retrospective: optional
 
